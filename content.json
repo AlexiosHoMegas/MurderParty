@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "at": 1,
+ "mot": "ROTTERDAM",
+ "enigme": "DORMATTER",
+ "indice": "ce qui essuie tout",
+ "heure": "18:15",
+ "date": "jeudi 17 décembre",
+ "fond": "",
+ "notifs": [
+  {
+   "app": "Calendrier",
+   "heure": "Ce soir",
+   "texte": "21:00 · Paris – Marseille · Parc des Princes"
+  },
+  {
+   "app": "Messages · Thierry",
+   "heure": "17:49",
+   "texte": "Message envoyé. Contenu masqué sur l’écran verrouillé."
+  },
+  {
+   "app": "Appels",
+   "heure": "17:52",
+   "texte": "3 appels manqués"
+  }
+ ],
+ "threads": [
+  {
+   "nom": "Thierry",
+   "couleur": "#e3263b",
+   "msgs": [
+    {
+     "de": "jour",
+     "texte": "mardi 15 décembre"
+    },
+    {
+     "de": "eux",
+     "texte": "Courage pour jeudi. Et garde ton stylo sur toi, on ne sait jamais.",
+     "heure": "19:02"
+    },
+    {
+     "de": "moi",
+     "texte": "Il est dans ma sacoche de vélo, comme toujours.",
+     "heure": "19:10"
+    },
+    {
+     "de": "jour",
+     "texte": "Aujourd’hui"
+    },
+    {
+     "de": "moi",
+     "texte": "Ma gourde a un goût de cacahuète… j’ai la gorge qui gonfle",
+     "heure": "17:49",
+     "statut": "Distribué"
+    }
+   ]
+  },
+  {
+   "nom": "R.V.",
+   "couleur": "#7a5cff",
+   "msgs": [
+    {
+     "de": "jour",
+     "texte": "mercredi 16 décembre"
+    },
+    {
+     "de": "eux",
+     "texte": "Tout est prêt pour le 18 ?",
+     "heure": "22:14"
+    },
+    {
+     "de": "moi",
+     "texte": "Contribution bouclée. La THT ne passera pas.",
+     "heure": "22:20"
+    },
+    {
+     "de": "eux",
+     "texte": "Parfait, cousin. On fête ça le 19.",
+     "heure": "22:21"
+    }
+   ]
+  },
+  {
+   "nom": "Astrid",
+   "couleur": "#2fbf71",
+   "msgs": [
+    {
+     "de": "jour",
+     "texte": "Aujourd’hui"
+    },
+    {
+     "de": "eux",
+     "texte": "Counting on you for the toast tonight. Congrats again on Rotterdam!",
+     "heure": "12:30"
+    },
+    {
+     "de": "moi",
+     "texte": "Wouldn’t miss it.",
+     "heure": "12:41"
+    }
+   ]
+  },
+  {
+   "nom": "JB",
+   "couleur": "#f2a20c",
+   "msgs": [
+    {
+     "de": "jour",
+     "texte": "Aujourd’hui"
+    },
+    {
+     "de": "eux",
+     "texte": "v28 dans ta boîte. Promis c’est la dernière.",
+     "heure": "16:58"
+    },
+    {
+     "de": "moi",
+     "texte": "J’ai trois commentaires.",
+     "heure": "17:02"
+    },
+    {
+     "de": "eux",
+     "texte": "…",
+     "heure": "17:03"
+    }
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "titre": "Santé",
+   "date": "jeudi 3 décembre",
+   "texte": "Allergie : ARACHIDE (sévère).\nJamais rien du buffet.\nStylo d’adrénaline dans la sacoche de vélo.\nSeul Thierry sait où il est."
+  },
+  {
+   "titre": "À faire",
+   "date": "mercredi 16 décembre",
+   "texte": "Déposer la contribution THT avant le 18 midi.\nRelancer JB sur la v28.\nToast de Noël 17:45, ne pas oublier ma gourde."
+  },
+  {
+   "titre": "Mots de passe",
+   "date": "lundi 7 décembre",
+   "texte": "Je ne note jamais mes mots de passe.\nMon environnement me suffit."
+  }
+ ],
+ "photos": [
+  {
+   "source": "dessin:team",
+   "legende": "Team event · photo prise par Fanny",
+   "visible": true
+  },
+  {
+   "source": "dessin:aude",
+   "legende": "Réunion de concertation THT",
+   "visible": true
+  },
+  {
+   "source": "dessin:ventoux",
+   "legende": "Sommet du Ventoux",
+   "visible": true
+  }
+ ]
+}

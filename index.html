@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:56px 24px 28px;z-index:2}
 .lock .day{text-shadow:0 1px 8px rgba(5,10,30,.9);font-size:19px;font-weight:500;margin-top:18px}
 .lock .clock{text-shadow:0 2px 14px rgba(5,10,30,.85),0 0 2px rgba(5,10,30,.9);font-size:clamp(72px,24vw,96px);font-weight:300;letter-spacing:-.03em;line-height:1;user-select:none;-webkit-user-select:none}
-.notif{width:100%;margin-top:26px;background:rgba(8,14,36,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:12px 14px;font-size:15px}
+.notif{width:100%;margin-top:0;background:rgba(8,14,36,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:12px 14px;font-size:15px}
 .notif b{display:block;font-size:14px;margin-bottom:2px}
 .notif small{float:right;color:var(--mute)}
 .spacer{flex:1}
@@ -61,11 +61,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="sb"><span id="sbt">18:15</span><span class="ic"><span>4G</span><span class="bat" aria-label="Batterie faible"></span></span></div>
 
 <section class="lock" id="lock" aria-label="Écran verrouillé">
-  <div class="day">jeudi 17 décembre</div>
+  <div class="day" id="day">jeudi 17 décembre</div>
   <div class="clock" id="clock" title="">18:15</div>
-  <div class="notif"><small>Ce soir</small><b>Calendrier</b>21:00 · Paris – Marseille · Parc des Princes</div>
-  <div class="notif" style="margin-top:8px"><small>17:49</small><b>Messages · Thierry</b>Message envoyé. Contenu masqué sur l’écran verrouillé.</div>
-  <div class="notif" style="margin-top:8px"><small>17:52</small><b>Appels</b>3 appels manqués</div>
+  <div id="notifs" style="width:100%;margin-top:26px"></div>
   <div class="spacer"></div>
   <div class="hint">Mot de passe vocal.<br>Indice : « <span id="hintt">ce qui essuie tout</span> »</div>
   <button class="mic" id="mic" aria-label="Dire le mot de passe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -116,54 +114,60 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
-/* mot de passe et indice : transmis par le lien ?k=… généré dans la page d'enquête, puis gardés sur l'appareil */
-const DEF={m:'ROTTERDAM',i:'ce qui essuie tout'};
-function loadCfg(){let c=null;const k=new URLSearchParams(location.search).get('k');
- if(k){try{const s=atob(k.replace(/-/g,'+').replace(/_/g,'/'));c=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,ch=>ch.charCodeAt(0))));try{localStorage.setItem('tel-cfg',JSON.stringify(c))}catch(e){}history.replaceState(null,'',location.pathname+location.hash)}catch(e){c=null}}
- if(!c){try{c=JSON.parse(localStorage.getItem('tel-cfg')||'null')}catch(e){}}
- return{...DEF,...(c&&typeof c==='object'?c:{})}}
-const CFG=loadCfg();
-const WORDS=String(CFG.m||DEF.m).split('/').map(norm).filter(Boolean);
-$('hintt').textContent=String(CFG.i||DEF.i);
 function matches(raw){const t=norm(raw);if(!t)return false;
  for(const w of WORDS){if(t.includes(w))return true;const tol=w.length>=8?2:w.length>=5?1:0;if(!tol)continue;
   for(let L=w.length-tol;L<=w.length+tol;L++)for(let i=0;i+L<=t.length;i++)if(lev(t.slice(i,i+L),w)<=tol)return true}
  return false}
 
-/* ----- contenu du téléphone ----- */
-const THREADS=[
- {id:'thierry',name:'Thierry',col:'#e3263b',msgs:[['when','mardi 15 décembre'],['they','Courage pour jeudi. Et garde ton stylo sur toi, on ne sait jamais.','19:02'],['me','Il est dans ma sacoche de vélo, comme toujours.','19:10'],['when','Aujourd’hui'],['me','Ma gourde a un goût de cacahuète… j’ai la gorge qui gonfle','17:49','Distribué']]},
- {id:'rv',name:'R.V.',col:'#7a5cff',msgs:[['when','mercredi 16 décembre'],['they','Tout est prêt pour le 18 ?','22:14'],['me','Contribution bouclée. La THT ne passera pas.','22:20'],['they','Parfait, cousin. On fête ça le 19.','22:21']]},
- {id:'astrid',name:'Astrid',col:'#2fbf71',msgs:[['when','Aujourd’hui'],['they','Counting on you for the toast tonight. Congrats again on Rotterdam!','12:30'],['me','Wouldn’t miss it.','12:41']]},
- {id:'jb',name:'JB',col:'#f2a20c',msgs:[['when','Aujourd’hui'],['they','v28 dans ta boîte. Promis c’est la dernière.','16:58'],['me','J’ai trois commentaires.','17:02'],['they','…','17:03']]}
-];
-const NOTES=[
- {t:'Santé',d:'jeudi 3 décembre',b:'Allergie : ARACHIDE (sévère).\nJamais rien du buffet.\nStylo d’adrénaline dans la sacoche de vélo.\nSeul Thierry sait où il est.'},
- {t:'À faire',d:'mercredi 16 décembre',b:'Déposer la contribution THT avant le 18 midi.\nRelancer JB sur la v28.\nToast de Noël 17:45, ne pas oublier ma gourde.'},
- {t:'Mots de passe',d:'lundi 7 décembre',b:'Je ne note jamais mes mots de passe.\nMon environnement me suffit.'}
-];
+/* ----- contenu du téléphone : jumeau numérique ----- */
+const DEF={"v": 1, "at": 0, "mot": "ROTTERDAM", "enigme": "DORMATTER", "indice": "ce qui essuie tout", "heure": "18:15", "date": "jeudi 17 décembre", "fond": "", "notifs": [{"app": "Calendrier", "heure": "Ce soir", "texte": "21:00 · Paris – Marseille · Parc des Princes"}, {"app": "Messages · Thierry", "heure": "17:49", "texte": "Message envoyé. Contenu masqué sur l’écran verrouillé."}, {"app": "Appels", "heure": "17:52", "texte": "3 appels manqués"}], "threads": [{"nom": "Thierry", "couleur": "#e3263b", "msgs": [{"de": "jour", "texte": "mardi 15 décembre"}, {"de": "eux", "texte": "Courage pour jeudi. Et garde ton stylo sur toi, on ne sait jamais.", "heure": "19:02"}, {"de": "moi", "texte": "Il est dans ma sacoche de vélo, comme toujours.", "heure": "19:10"}, {"de": "jour", "texte": "Aujourd’hui"}, {"de": "moi", "texte": "Ma gourde a un goût de cacahuète… j’ai la gorge qui gonfle", "heure": "17:49", "statut": "Distribué"}]}, {"nom": "R.V.", "couleur": "#7a5cff", "msgs": [{"de": "jour", "texte": "mercredi 16 décembre"}, {"de": "eux", "texte": "Tout est prêt pour le 18 ?", "heure": "22:14"}, {"de": "moi", "texte": "Contribution bouclée. La THT ne passera pas.", "heure": "22:20"}, {"de": "eux", "texte": "Parfait, cousin. On fête ça le 19.", "heure": "22:21"}]}, {"nom": "Astrid", "couleur": "#2fbf71", "msgs": [{"de": "jour", "texte": "Aujourd’hui"}, {"de": "eux", "texte": "Counting on you for the toast tonight. Congrats again on Rotterdam!", "heure": "12:30"}, {"de": "moi", "texte": "Wouldn’t miss it.", "heure": "12:41"}]}, {"nom": "JB", "couleur": "#f2a20c", "msgs": [{"de": "jour", "texte": "Aujourd’hui"}, {"de": "eux", "texte": "v28 dans ta boîte. Promis c’est la dernière.", "heure": "16:58"}, {"de": "moi", "texte": "J’ai trois commentaires.", "heure": "17:02"}, {"de": "eux", "texte": "…", "heure": "17:03"}]}], "notes": [{"titre": "Santé", "date": "jeudi 3 décembre", "texte": "Allergie : ARACHIDE (sévère).\nJamais rien du buffet.\nStylo d’adrénaline dans la sacoche de vélo.\nSeul Thierry sait où il est."}, {"titre": "À faire", "date": "mercredi 16 décembre", "texte": "Déposer la contribution THT avant le 18 midi.\nRelancer JB sur la v28.\nToast de Noël 17:45, ne pas oublier ma gourde."}, {"titre": "Mots de passe", "date": "lundi 7 décembre", "texte": "Je ne note jamais mes mots de passe.\nMon environnement me suffit."}], "photos": [{"source": "dessin:team", "legende": "Team event · photo prise par Fanny", "visible": true}, {"source": "dessin:aude", "legende": "Réunion de concertation THT", "visible": true}, {"source": "dessin:ventoux", "legende": "Sommet du Ventoux", "visible": true}]};
 const stamp=(t,x=356,y=376)=>`<text x="${x}" y="${y}" text-anchor="end" font-family="monospace" font-size="20" font-weight="700" fill="#ff8c1a" stroke="#3a1600" stroke-width=".6">${t}</text>`;
 const PHOTOS=[
  {id:'team',cap:'Team event · photo prise par Fanny',svg:`<svg viewBox="0 0 380 390" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c37a"/><stop offset="1" stop-color="#c9773d"/></linearGradient></defs><rect width="380" height="390" fill="url(#g1)"/><rect y="250" width="380" height="140" fill="#6b3b1f"/><rect x="40" y="120" width="300" height="150" rx="8" fill="#8f4f28"/>${[70,130,190,250,310].map((x,i)=>`<g transform="translate(${x} ${150+(i%2)*10})"><circle r="22" fill="${['#2b2b2b','#e8b48a','#5b3a29','#f0c9a0','#3d2a1e'][i]}"/><rect x="-26" y="20" width="52" height="80" rx="18" fill="${['#1d4ed8','#c8102e','#2f6f4f','#7a5cff','#f2a20c'][i]}"/></g>`).join('')}<rect x="168" y="255" width="44" height="22" rx="4" fill="#fff" opacity=".85"/>${stamp('8')}<text x="20" y="376" font-family="monospace" font-size="15" fill="#ff8c1a">'26 10 08</text></svg>`},
  {id:'aude',cap:'Réunion de concertation THT',svg:`<svg viewBox="0 0 380 390" xmlns="http://www.w3.org/2000/svg"><rect width="380" height="390" fill="#d9dde6"/><rect y="0" width="380" height="150" fill="#eef0f5"/><rect x="30" y="40" width="140" height="80" fill="#fff" stroke="#9aa3b5"/><text x="100" y="86" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#4a5470">Ligne THT</text><rect y="210" width="380" height="40" fill="#7b5a3c"/><rect y="250" width="380" height="140" fill="#4b5563" opacity=".35"/><g transform="translate(190 170)"><circle r="30" fill="#c58b62"/><path d="M-30 -8 Q0 -48 30 -8 Q34 22 22 40 L-22 40 Q-34 22 -30 -8z" fill="#3a2418"/><rect x="-44" y="30" width="88" height="70" rx="24" fill="#2f6f4f"/></g><g transform="translate(190 300)"><circle r="26" fill="#e3263b"/><circle r="26" fill="none" stroke="#b81a2c" stroke-width="3" stroke-dasharray="6 5"/><line x1="-70" y1="-50" x2="12" y2="6" stroke="#c9ccd3" stroke-width="5" stroke-linecap="round"/><line x1="70" y1="-50" x2="-12" y2="6" stroke="#c9ccd3" stroke-width="5" stroke-linecap="round"/><path d="M26 0 Q70 10 60 60" fill="none" stroke="#e3263b" stroke-width="3"/></g><text x="190" y="378" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#4a5470">sous la table…</text></svg>`},
  {id:'ventoux',cap:'Sommet du Ventoux',svg:`<svg viewBox="0 0 380 390" xmlns="http://www.w3.org/2000/svg"><rect width="380" height="390" fill="#8cc4f0"/><path d="M0 300 L150 120 L230 190 L380 90 L380 390 L0 390z" fill="#cfd4da"/><path d="M150 120 L180 155 L120 190z" fill="#fff"/><rect x="250" y="60" width="16" height="120" fill="#e3263b"/><rect x="246" y="40" width="24" height="26" rx="4" fill="#e3263b"/><g transform="translate(110 280)"><circle cx="-40" cy="40" r="30" fill="none" stroke="#111" stroke-width="5"/><circle cx="40" cy="40" r="30" fill="none" stroke="#111" stroke-width="5"/><path d="M-40 40 L-5 0 L40 40 M-5 0 L20 0" stroke="#111" stroke-width="5" fill="none"/><circle cx="0" cy="-48" r="12" fill="#e8b48a"/><path d="M0 -36 L8 -6 L-5 0" stroke="#1d4ed8" stroke-width="10" fill="none" stroke-linecap="round"/></g></svg>`}
 ];
+const DRAW=Object.fromEntries(PHOTOS.map(p=>[p.id,p.svg]));
+const FILE=/^[\w.-]+\.(jpe?g|png|webp|gif)$/i;
+function normalize(t){const d=JSON.parse(JSON.stringify(DEF));const o={...d,...(t&&typeof t==='object'?t:{})};for(const k of['notifs','threads','notes','photos'])if(!Array.isArray(o[k]))o[k]=d[k];return o}
+let T=normalize(DEF),WORDS=[];
+function applyTwin(){WORDS=String(T.mot||'').split('/').map(norm).filter(Boolean);
+ $('clock').textContent=String(T.heure||'');$('sbt').textContent=String(T.heure||'');$('day').textContent=String(T.date||'');$('hintt').textContent=String(T.indice||'');
+ $('notifs').innerHTML=T.notifs.map((n,i)=>`<div class="notif"${i?' style="margin-top:8px"':''}><small>${esc(n.heure||'')}</small><b>${esc(n.app||'')}</b>${esc(n.texte||'')}</div>`).join('');
+ setFond();if(unlocked)home()}
+function stripes(on){document.querySelectorAll('.stripe,.stripe2').forEach(e=>e.classList.toggle('hidden',!on))}
+function setFond(){const f=String(T.fond||''),ph=$('phone');if(!FILE.test(f)){ph.style.backgroundImage='';stripes(true);return}
+ const img=new Image();img.onload=()=>{ph.style.backgroundImage=`linear-gradient(rgba(5,10,30,.15),rgba(5,10,30,.35)),url("${f}")`;ph.style.backgroundSize='cover';ph.style.backgroundPosition='center';stripes(false)};img.onerror=()=>{ph.style.backgroundImage='';stripes(true)};img.src=f}
+function photoHTML(p){const s=String(p.source||'');if(s.startsWith('dessin:')&&DRAW[s.slice(7)])return DRAW[s.slice(7)];if(FILE.test(s))return`<img src="${esc(s)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`;return''}
 const ICON={msg:'<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6L4.5 21l4.3-2.3c1 .2 2.1.3 3.2.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>'};
-
 function home(){$('app').innerHTML=`<div class="home">
  <button class="icon" data-go="msgs"><span style="background:#2fbf71">${ICON.msg}</span>Messages</button>
  <button class="icon" data-go="notes"><span style="background:#f2c230;color:#3a2a00">✎</span>Notes</button>
  <button class="icon" data-go="photos"><span style="background:linear-gradient(135deg,#ff7a59,#7a5cff)">◐</span>Photos</button>
  </div><div class="dock"></div>`}
 function bar(title,back){return`<div class="top"><button data-go="${back}">‹ Retour</button><h1>${esc(title)}</h1></div>`}
-function msgs(){$('app').innerHTML=bar('Messages','home')+`<div class="scr">${THREADS.map(t=>{const last=t.msgs.filter(m=>m[0]!=='when').pop();return`<button class="th" data-th="${t.id}"><span class="ava" style="background:${t.col}">${esc(t.name[0])}</span><span class="tx"><b>${esc(t.name)}</b><span class="pv">${esc(last[1])}</span></span><small>${esc(last[2])}</small></button>`}).join('')}</div>`}
-function thread(id){const t=THREADS.find(x=>x.id===id);$('app').innerHTML=bar(t.name,'msgs')+`<div class="scr">${t.msgs.map(m=>m[0]==='when'?`<div class="when">${esc(m[1])}</div>`:`<div class="bub ${m[0]}">${esc(m[1])}</div>${m[3]?`<div class="st">${esc(m[3])} · ${esc(m[2])}</div>`:''}`).join('')}</div>`}
-function notes(){$('app').innerHTML=bar('Notes','home')+`<div class="scr">${NOTES.map(n=>`<div class="note"><b>${esc(n.t)}</b><small>${esc(n.d)}</small>${esc(n.b)}</div>`).join('')}</div>`}
-function photos(){$('app').innerHTML=bar('Photos','home')+`<div class="scr"><div class="grid">${PHOTOS.map(p=>`<button data-ph="${p.id}" aria-label="${esc(p.cap)}">${p.svg}</button>`).join('')}</div></div>`}
-function photo(id){const p=PHOTOS.find(x=>x.id===id);$('app').innerHTML=bar('Photo','photos')+`<div class="scr"><div class="big">${p.svg}</div><p class="cap">${esc(p.cap)}</p></div>`}
+const col=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#2a3a63';
+function msgs(){$('app').innerHTML=bar('Messages','home')+`<div class="scr">${T.threads.map((t,i)=>{const ms=(t.msgs||[]).filter(m=>m.de!=='jour');const last=ms[ms.length-1]||{texte:'',heure:''};return`<button class="th" data-th="${i}"><span class="ava" style="background:${col(t.couleur)}">${esc(String(t.nom||'?')[0]||'?')}</span><span class="tx"><b>${esc(t.nom||'')}</b><span class="pv">${esc(last.texte||'')}</span></span><small>${esc(last.heure||'')}</small></button>`}).join('')}</div>`}
+function thread(i){const t=T.threads[i];if(!t)return msgs();$('app').innerHTML=bar(t.nom||'','msgs')+`<div class="scr">${(t.msgs||[]).map(m=>m.de==='jour'?`<div class="when">${esc(m.texte||'')}</div>`:`<div class="bub ${m.de==='moi'?'me':'they'}">${esc(m.texte||'')}</div>${m.statut?`<div class="st">${esc(m.statut)} · ${esc(m.heure||'')}</div>`:''}`).join('')}</div>`}
+function notes(){$('app').innerHTML=bar('Notes','home')+`<div class="scr">${T.notes.map(n=>`<div class="note"><b>${esc(n.titre||'')}</b><small>${esc(n.date||'')}</small>${esc(n.texte||'')}</div>`).join('')}</div>`}
+const vis=()=>T.photos.map((p,i)=>({...p,i})).filter(p=>p.visible!==false);
+function photos(){$('app').innerHTML=bar('Photos','home')+`<div class="scr"><div class="grid">${vis().map(p=>`<button data-ph="${p.i}" aria-label="${esc(p.legende||'Photo')}">${photoHTML(p)}</button>`).join('')}</div></div>`}
+function photo(i){const p=T.photos[i];if(!p)return photos();$('app').innerHTML=bar('Photo','photos')+`<div class="scr"><div class="big">${photoHTML(p)}</div><p class="cap">${esc(p.legende||'')}</p></div>`}
 const VIEWS={home,msgs,notes,photos};
 $('app').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),th=e.target.closest('[data-th]'),ph=e.target.closest('[data-ph]');
- if(g)VIEWS[g.dataset.go]();else if(th)thread(th.dataset.th);else if(ph)photo(ph.dataset.ph)});
+ if(g)VIEWS[g.dataset.go]();else if(th)thread(Number(th.dataset.th));else if(ph)photo(Number(ph.dataset.ph))});
+
+/* sources : lien ?z= (envoyé depuis la page d'enquête), mémoire de l'appareil, content.json du dépôt ; la plus récente gagne */
+const fromB64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function unz(z){const st=new Blob([fromB64(z)]).stream().pipeThrough(new DecompressionStream('deflate'));return JSON.parse(await new Response(st).text())}
+async function boot(){const q=new URLSearchParams(location.search),c=[];
+ if(q.get('z')){try{const t=await unz(q.get('z'));c.push(t);try{localStorage.setItem('tel-twin',JSON.stringify(t))}catch(e){}}catch(e){}}
+ if(q.get('k')){try{const k=JSON.parse(new TextDecoder().decode(fromB64(q.get('k'))));c.push({...DEF,mot:k.m||DEF.mot,indice:k.i||DEF.indice,at:1})}catch(e){}}
+ if(q.get('z')||q.get('k'))history.replaceState(null,'',location.pathname+location.hash);
+ try{const l=JSON.parse(localStorage.getItem('tel-twin')||'null');if(l)c.push(l)}catch(e){}
+ try{const r=await fetch('content.json?t='+Date.now(),{cache:'no-store'});if(r.ok)c.push(await r.json())}catch(e){}
+ const best=c.filter(x=>x&&typeof x==='object').sort((a,b)=>(Number(b.at)||0)-(Number(a.at)||0))[0];
+ if(best){T=normalize(best);applyTwin()}}
 
 /* ----- verrouillage ----- */
 let unlocked=false;
@@ -201,6 +205,7 @@ micBtn.addEventListener('click',()=>{
  rec.onend=()=>{setListening(false);if(unlocked||err)return;if(heard.trim())wrong(`« ${heard.trim()} » : mot de passe incorrect`);else $('say').textContent='Je n’ai rien entendu. Touchez le micro.'};
  try{rec.start()}catch(e){noWay()}
 });
+applyTwin();boot();
 /* secours : l'adresse se terminant par #ouvert ouvre le téléphone */
 const fromHash=()=>{if(location.hash==='#ouvert')unlock()};
 window.addEventListener('hashchange',fromHash);fromHash();
