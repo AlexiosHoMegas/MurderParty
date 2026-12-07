@@ -102,6 +102,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .big{border-radius:10px;overflow:hidden;background:#000}
 .cap{color:var(--mute);font-size:14px;margin:10px 2px}
 </style>
+<pre id="dbg" class="hidden" style="position:absolute;left:8px;right:8px;bottom:8px;z-index:9;max-height:38%;overflow:auto;margin:0;padding:8px;background:rgba(0,0,0,.85);color:#9f9;font:12px/1.35 monospace;border-radius:8px;white-space:pre-wrap"></pre>
 <section class="app hidden" id="app" aria-label="Téléphone déverrouillé"></section>
 
 
@@ -190,20 +191,31 @@ const micBtn=$('mic');
 function setListening(on){listening=on;micBtn.classList.toggle('on',on);micBtn.setAttribute('aria-label',on?'Arrêter l’écoute':'Dire le mot de passe')}
 function stopMic(){if(rec){try{rec.abort()}catch(e){}}setListening(false)}
 function noWay(t){$('nomic').textContent=t||'Micro indisponible sur cet appareil : un enquêteur saisit le mot.';$('nomic').classList.remove('hidden');$('kb').classList.remove('hidden')}
+const DEBUG=location.hash==='#debug';
+const log=t=>{if(!DEBUG)return;const d=$('dbg');d.classList.remove('hidden');d.textContent+=new Date().toLocaleTimeString()+' '+t+'\n';d.scrollTop=d.scrollHeight};
+let wd=null;
+if(DEBUG)log(`SpeechRecognition : ${SR?'présent':'ABSENT'} · ${navigator.userAgent.match(/(iPhone OS [\d_]+|Version\/[\d.]+|CriOS|FxiOS|EdgiOS)/g)||navigator.userAgent}`);
 micBtn.addEventListener('click',()=>{
+ log('touche micro');
  if(unlocked)return;
- if(!SR){noWay('Reconnaissance vocale indisponible : ouvrez cette page dans Safari, avec Siri et la dictée activés.');return}
+ if(!SR){noWay('Reconnaissance vocale indisponible ici. Ouvrez la page dans Safari (pas dans une autre app), avec la dictée activée.');return}
  if(listening){try{rec.stop()}catch(e){}return}
- heard='';err=false;$('say').classList.remove('bad');
+ if(rec){try{rec.abort()}catch(e){}}
+ heard='';err=false;$('say').classList.remove('bad');$('say').textContent='Activation du micro…';
  rec=new SR();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=5;
- rec.onstart=()=>{setListening(true);$('say').textContent='J’écoute…'};
- rec.onresult=e=>{let txt='';for(let i=0;i<e.results.length;i++){const r=e.results[i];for(let k=0;k<r.length;k++)if(matches(r[k].transcript)){unlock();return}txt+=r[0].transcript}heard=txt;if(!unlocked&&txt.trim())$('say').textContent=txt.trim()};
- rec.onerror=e=>{err=true;setListening(false);const c=e.error;
-  if(c==='not-allowed'||c==='service-not-allowed')noWay('Micro ou dictée refusés : Réglages > Safari > Micro, et Réglages > Siri activé.');
+ rec.onstart=()=>{clearTimeout(wd);log('onstart');setListening(true);$('say').textContent='J’écoute…'};
+ rec.onaudiostart=()=>log('onaudiostart');
+ rec.onspeechstart=()=>log('onspeechstart');
+ rec.onresult=e=>{let txt='';for(let i=0;i<e.results.length;i++){const r=e.results[i];for(let k=0;k<r.length;k++){log('entendu : '+r[k].transcript);if(matches(r[k].transcript)){unlock();return}}txt+=r[0].transcript}heard=txt;if(!unlocked&&txt.trim())$('say').textContent=txt.trim()};
+ rec.onerror=e=>{clearTimeout(wd);err=true;log('onerror : '+e.error+(e.message?' · '+e.message:''));setListening(false);const c=e.error;
+  if(c==='not-allowed'||c==='service-not-allowed')noWay('Micro ou dictée refusés. Réglages > Safari > Micro : Autoriser, et Réglages > Général > Clavier > Activer la dictée.');
   else if(c==='no-speech')$('say').textContent='Je n’ai rien entendu. Touchez le micro.';
+  else if(c==='network')$('say').textContent='Pas de réseau pour la reconnaissance vocale. Vérifiez le Wi-Fi ou la 4G.';
+  else if(c==='audio-capture')$('say').textContent='Micro occupé ou indisponible.';
   else if(c!=='aborted')$('say').textContent='Je n’ai pas compris. Touchez le micro.'};
- rec.onend=()=>{setListening(false);if(unlocked||err)return;if(heard.trim())wrong(`« ${heard.trim()} » : mot de passe incorrect`);else $('say').textContent='Je n’ai rien entendu. Touchez le micro.'};
- try{rec.start()}catch(e){noWay()}
+ rec.onend=()=>{clearTimeout(wd);log('onend');setListening(false);if(unlocked||err)return;if(heard.trim())wrong(`« ${heard.trim()} » : mot de passe incorrect`);else $('say').textContent='Je n’ai rien entendu. Touchez le micro.'};
+ try{rec.start();log('start() appelé')}catch(e){log('start() a échoué : '+e);noWay('Le micro n’a pas pu démarrer. Rechargez la page.');return}
+ wd=setTimeout(()=>{if(!listening&&!unlocked){log('aucun démarrage après 3 s');$('say').textContent='Le micro ne démarre pas. Vérifiez Réglages > Safari > Micro, et que la dictée est activée.';$('say').classList.add('bad')}},3000);
 });
 applyTwin();boot();
 /* secours : l'adresse se terminant par #ouvert ouvre le téléphone */
