@@ -126,7 +126,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function matches(raw){const t=norm(raw);if(!t)return false;
- for(const w of WORDS){if(t.includes(w))return true;const tol=w.length>=8?2:w.length>=5?1:0;if(!tol)continue;
+ for(const w of WORDS){if(t.includes(w))return true;const tol=!FUZZY.includes(w)?0:w.length>=8?2:w.length>=5?1:0;if(!tol)continue;
   for(let L=w.length-tol;L<=w.length+tol;L++)for(let i=0;i+L<=t.length;i++)if(lev(t.slice(i,i+L),w)<=tol)return true}
  return false}
 
@@ -141,8 +141,9 @@ const DRAW=Object.fromEntries(PHOTOS.map(p=>[p.id,p.svg]));
 const FILE=/^[\w.-]+\.(jpe?g|png|webp|gif)$/i;
 function normalize(t){const d=JSON.parse(JSON.stringify(DEF));const o={...d,...(t&&typeof t==='object'?t:{})};for(const k of['notifs','threads','notes','photos'])if(!Array.isArray(o[k]))o[k]=d[k];return o}
 const ALWAYS=['rotterdam','roterdam','rotterdame','rotterdan','rotterdamme'];
-let T=normalize(DEF),WORDS=[...ALWAYS];
-function applyTwin(){WORDS=[...new Set([...String(T.mot||'').split('/').map(norm).filter(Boolean),...ALWAYS])];
+/* tolérance aux fautes sur le mot réglé seulement : appliquée à « roterdam », elle laisserait passer « amsterdam » */
+let T=normalize(DEF),WORDS=[...ALWAYS],FUZZY=[];
+function applyTwin(){FUZZY=String(T.mot||'').split('/').map(norm).filter(Boolean);WORDS=[...new Set([...FUZZY,...ALWAYS])];
  $('clock').textContent=String(T.heure||'');$('sbt').textContent=String(T.heure||'');$('day').textContent=String(T.date||'');$('hintt').textContent=String(T.indice||'');
  $('notifs').innerHTML=T.notifs.map((n,i)=>`<div class="notif"${i?' style="margin-top:8px"':''}><small>${esc(n.heure||'')}</small><b>${esc(n.app||'')}</b>${esc(n.texte||'')}</div>`).join('');
  setFond();if(unlocked)home()}
