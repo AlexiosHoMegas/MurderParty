@@ -88,7 +88,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <style>
 .app{position:absolute;inset:0;padding-top:calc(44px + env(safe-area-inset-top,0));display:flex;flex-direction:column;z-index:2;background:linear-gradient(170deg,var(--navy2),var(--navy))}
 .home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 10px;padding:40px 26px;align-content:start}
-.icon{border:0;background:transparent;display:grid;justify-items:center;gap:8px;font-size:14px}
+.icon{border:0;background:transparent;display:grid;justify-items:center;gap:8px;font-size:14px;align-content:start;line-height:1.25}
 .icon span{width:68px;height:68px;border-radius:18px;display:grid;place-items:center;font-size:30px;font-weight:700;color:#fff}
 .dock{margin:auto 16px 18px;border-radius:26px;background:rgba(255,255,255,.12);height:86px}
 .top{display:flex;align-items:center;gap:8px;padding:8px 14px 10px;border-bottom:1px solid rgba(255,255,255,.12)}
@@ -246,10 +246,10 @@ function answer(i,b){if(!qz||qz.wait)return;const me=qz;me.wait=true;const ok=me
  if(ok){me.ok++;$('jf').textContent=me.ok===SERIE?'Gagné !':'Exact.';setTimeout(()=>{if(qz!==me||!$('jf'))return;if(me.ok===SERIE){P.quiz=true;saveP();quiz()}else{nextQ();showQ()}},800)}
  else{$('jf').textContent=me.ok?`Raté. Série perdue à ${me.ok} sur ${SERIE}.`:'Raté.';setTimeout(()=>{if(qz!==me||!$('jf'))return;me.ok=0;nextQ();showQ()},1800)}}
 /* répondeur : 3 messages derrière un code à 4 chiffres (carte d'identité de Patrick) */
-const VOIX=[{nom:'Olivier',heure:'17:12',f:'olivier',d:17},{nom:'Fabrice',heure:'17:25',f:'fabrice',d:26},{nom:'Aude',heure:'17:38',f:'aude',d:21}];
+const VOIX=[{nom:'Olivier',heure:'17:12',f:'olivier',d:17},{nom:'Fabrice',heure:'17:25',f:'fabrice',d:22},{nom:'Aude',heure:'17:38',f:'aude',d:21}];
 let son=null,sonI=-1,saisie='',essais=0,bloque=0,tic=null;
 const codeRep=()=>String(T.code||'1963');
-function chargeVoix(){for(const v of VOIX)if(!v.url&&!v.p)v.p=fetch(`voix/${v.f}.mp3?v=3`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.url=URL.createObjectURL(b)}).catch(()=>{v.p=null})}
+function chargeVoix(){for(const v of VOIX)if(!v.url&&!v.p)v.p=fetch(`voix/${v.f}.mp3?v=4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.url=URL.createObjectURL(b)}).catch(()=>{v.p=null})}
 function stopSon(){if(son){const a=son;son=null;sonI=-1;a.onended=a.ontimeupdate=a.onerror=null;a.pause()}}
 const mmss=n=>`0:${String(Math.round(n)).padStart(2,'0')}`;
 function repondeur(){chargeVoix();clearInterval(tic);
@@ -260,7 +260,7 @@ function attente(){const r=Math.ceil((bloque-Date.now())/1000);if(r<=0)return fa
 function touche(k){if(Date.now()<bloque)return;if(k==='‹'){saisie=saisie.slice(0,-1);points();return}if(saisie.length>=4)return;saisie+=k;$('rf').textContent='';points();if(saisie.length<4)return;
  const c=saisie;setTimeout(()=>{if(saisie!==c||!$('pts'))return;saisie='';if(c===codeRep()){P.code=true;saveP();repondeur();return}points();essais++;if(essais%3===0){bloque=Date.now()+30000;attente()}else $('rf').textContent='Code incorrect.'},250)}
 function etatVoix(){VOIX.forEach((v,i)=>{const b=document.querySelector(`[data-v="${i}"]`);if(b){b.classList.toggle('on',sonI===i);b.classList.toggle('lu',P.ec.includes(i))}});}
-function lecture(i){if(sonI===i){stopSon();etatVoix();return}stopSon();resetMic('lecture du répondeur');const v=VOIX[i],a=new Audio(v.url||`voix/${v.f}.mp3?v=3`);son=a;sonI=i;$('rf').textContent='';
+function lecture(i){if(sonI===i){stopSon();etatVoix();return}stopSon();resetMic('lecture du répondeur');const v=VOIX[i],a=new Audio(v.url||`voix/${v.f}.mp3?v=4`);son=a;sonI=i;$('rf').textContent='';
  a.ontimeupdate=()=>{const b=$('vb'+i),d=a.duration||v.d;if(b)b.style.width=Math.min(100,a.currentTime/d*100)+'%'};
  a.onended=()=>{if(!P.ec.includes(i))P.ec=[...P.ec,i];if(P.ec.length===VOIX.length)P.voix=true;saveP();son=null;sonI=-1;etatVoix()};
  const ko=()=>{if(son!==a)return;stopSon();etatVoix();const e=$('rf');if(e)e.textContent='Lecture impossible. Touchez de nouveau.'};a.onerror=ko;const q=a.play();if(q&&q.catch)q.catch(ko);etatVoix()}
