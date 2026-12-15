@@ -116,7 +116,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cap{color:var(--mute);font-size:14px;margin:10px 2px}
 .top h1{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .icon .off{opacity:.45}
-.dots{display:flex;gap:8px;justify-content:center;margin:8px 0}.dots i{width:34px;height:8px;border-radius:4px;background:rgba(255,255,255,.2)}.dots i.on{background:var(--ok)}
+.dots{display:flex;gap:8px;justify-content:center;margin:8px 0}.dots i{width:30px;height:8px;border-radius:4px;background:rgba(255,255,255,.2)}.dots i.on{background:var(--ok)}
 .jr{margin:0 0 14px;text-align:center;color:var(--mute);font-size:14px}.jq{margin:0 0 16px;font-size:21px;line-height:1.3;text-wrap:balance}
 .jo{display:block;width:100%;min-height:54px;margin-bottom:10px;padding:10px 16px;border:1.5px solid rgba(255,255,255,.22);border-radius:14px;background:var(--card);text-align:left;font-size:17px;line-height:1.3}
 .jo.good{background:#1c7a48;border-color:var(--ok)}.jo.badq{background:#96202f;border-color:#ff8a96}
@@ -202,6 +202,7 @@ const QUIZ=[
 ["Quel prisonnier de roman s’évade du château d’If ?",["Edmond Dantès","Jean Valjean","Arsène Lupin","Le Masque de fer"]],
 ["Quelle est la devise de l’OM ?",["Droit au but","Droit au bar","Fluctuat nec mergitur","Tout droit, puis à gauche"]],
 ["Qui marque le but de l’OM en finale de la Ligue des champions 1993 ?",["Basile Boli","Jean-Pierre Papin","Didier Deschamps","Chris Waddle"]],
+["Où peut-on trouver la mère de Fanny en train de bronzer ?",["À l’anse de la Fausse-Monnaie","À la plage des Catalans","À la plage du Prophète","Au virage Auteuil"]],
 ["À la pétanque, à quelle distance doit-on lancer le cochonnet ?",["Entre 6 et 10 mètres","Entre 2 et 4 mètres","Entre 12 et 15 mètres","Jusqu’au comptoir"]],
 ["En quelle année le Paris Saint-Germain est-il fondé ?",["1970","1899","1945","2011"]],
 ["Dans quelle ville l’OM, puis le PSG, ont-ils gagné leur première Ligue des champions ?",["Munich","Lisbonne","Istanbul","Gignac-la-Nerthe"]],
@@ -221,14 +222,14 @@ const TRICOT=[
 ["Dernière question. Au tricot, une maille à l’endroit, une maille à…",["L’envers","L’ail","L’étroit","Marseille"]],
 ["Dernière question. Dans quoi une aiguille est-elle réputée introuvable ?",["Une botte de foin","Une bouillabaisse","Un sac de sport","Le budget de JB"]]
 ];
-const SERIE=5,BUT=15,CLE='tel-jeu';
+const SERIE=8,BUT=15,CLE='tel-jeu';
 let P={quiz:false,mandat:false},qz=null,G=null,defaites=0,deck=[],deckT=[];
 try{P={...P,...JSON.parse(localStorage.getItem(CLE)||'{}')}}catch(e){}
 const saveP=()=>{try{localStorage.setItem(CLE,JSON.stringify(P))}catch(e){}};
 function resetJeu(){stopGame();P={quiz:false,mandat:false};qz=null;defaites=0;deck=[];deckT=[];try{localStorage.removeItem(CLE)}catch(e){}}
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function nextQ(){const last=qz.ok===SERIE-1;if(last){if(!deckT.length)deckT=mix(TRICOT);qz.q=deckT.pop()}else{if(!deck.length)deck=mix(QUIZ);qz.q=deck.pop()}qz.opts=mix(qz.q[1]);qz.wait=false}
-function quiz(){if(P.quiz){$('app').innerHTML=bar('Quiz','home')+`<div class="scr jx"><p class="jt">Cinq sur cinq.</p><p>Le jeu du flamant est débloqué.</p><button class="jb" data-go="flamant">Jouer</button></div>`;return}
+function quiz(){if(P.quiz){$('app').innerHTML=bar('Quiz','home')+`<div class="scr jx"><p class="jt">${SERIE} sur ${SERIE}.</p><p>Le jeu du flamant est débloqué.</p><button class="jb" data-go="flamant">Jouer</button></div>`;return}
  qz={ok:0};nextQ();showQ()}
 function showQ(){$('app').innerHTML=bar('Quiz','home','quiz')+`<div class="scr"><div class="dots" aria-label="${qz.ok} bonnes réponses sur ${SERIE}">${Array.from({length:SERIE},(_,i)=>`<i class="${i<qz.ok?'on':''}"></i>`).join('')}</div><p class="jr">${SERIE} bonnes réponses d’affilée. Une erreur, et on repart de zéro.</p><h2 class="jq">${esc(qz.q[0])}</h2>${qz.opts.map((o,i)=>`<button class="jo" data-q="${i}">${esc(o)}</button>`).join('')}<p class="jf" id="jf" aria-live="polite"></p></div>`}
 function answer(i,b){if(!qz||qz.wait)return;const me=qz;me.wait=true;const ok=me.opts[i]===me.q[1][0];b.classList.add(ok?'good':'badq');
@@ -258,13 +259,14 @@ function flamant(){stopGame();
  const g=G={raf:0,st:'pret',y:H*.42,v:0,t:0,sc:0,arbres:[],fin:0,H,SOL,X};if(DEBUG)window.jeu=g;
  const msg=t=>{const m=$('gmsg');if(m){m.textContent=t;m.classList.toggle('hidden',!t)}};
  const score=()=>{const s=$('gsc');if(s)s.textContent=`${g.sc} / ${BUT}`};
- const vit=()=>122+g.sc*4.6,trou=n=>Math.max(138,178-n*2.6)+Math.min(63,Math.floor(defaites/3)*9);
+ /* à partir du 8e sapin, le passage monte et descend ; il s'élargit tous les 5 échecs */
+ const vit=()=>140+g.sc*5.5,trou=n=>Math.max(128,164-n*2.6)+Math.min(54,Math.floor(defaites/5)*9),AMP=16,MOB=7;
  const raz=()=>{g.y=H*.42;g.v=0;g.sc=0;g.arbres=[];g.nb=0;g.c=SOL*.48;score()};
- const pousse=()=>{const L=g.arbres[g.arbres.length-1];if(g.nb>=BUT||(L&&L.x>W+40-205))return;const e=trou(g.nb),m=48+e/2;g.c=Math.max(m,Math.min(SOL-m,g.c+(Math.random()*2-1)*110));g.arbres.push({x:L?L.x+205:W+60,h:g.c-e/2,b:g.c+e/2,ok:false});g.nb++};
+ const pousse=()=>{const L=g.arbres[g.arbres.length-1];if(g.nb>=BUT||(L&&L.x>W+40-205))return;const e=trou(g.nb),m=48+AMP+e/2;g.c=Math.max(m,Math.min(SOL-m,g.c+(Math.random()*2-1)*125));g.arbres.push({x:L?L.x+205:W+60,c:g.c,e,mob:g.nb>=MOB,ph:Math.random()*6.28,h:g.c-e/2,b:g.c+e/2,ok:false});g.nb++};
  const touche=a=>{const dx=Math.abs(a.x-X);for(const o of[-11,0,11]){const r=o?5:11,p=g.y+o;if(p>a.b&&dx<demi(p-a.b)+r)return true;if(p<a.h&&dx<demi(a.h-p)+r)return true}return false};
  const perdu=()=>{g.st='perdu';g.fin=performance.now();defaites++;log(`flamant : perdu à ${g.sc}`);msg(`Perdu à ${g.sc}. Touchez pour rejouer.`)};
  const pas=dt=>{g.t+=dt;if(g.st!=='vol')return;g.v+=1250*dt;g.y+=g.v*dt;if(g.y<12){g.y=12;g.v=Math.max(0,g.v)}
-  const s=vit()*dt;for(const a of g.arbres){a.x-=s;if(!a.ok&&a.x<X-26){a.ok=true;g.sc++;score()}}
+  const s=vit()*dt;for(const a of g.arbres){a.x-=s;if(a.mob){const o=AMP*Math.sin(g.t*1.8+a.ph);a.h=a.c+o-a.e/2;a.b=a.c+o+a.e/2}if(!a.ok&&a.x<X-26){a.ok=true;g.sc++;score()}}
   g.arbres=g.arbres.filter(a=>a.x>-50);pousse();
   if(g.sc>=BUT){P.mandat=true;saveP();log('flamant : gagné');g.st='gagne';return}
   if(g.y>SOL-11||g.arbres.some(touche))perdu()};
