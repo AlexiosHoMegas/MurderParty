@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1730">
+<title>Affaire Dupont · Ta carte</title>
+<style>
+:root{--bg:#0b1730;--card:#fffdf8;--ink:#1d2430;--mute:#6b7280;--red:#c8102e;--navy:#1c345c;--line:#e5e0d6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 40px}
+.hidden{display:none!important}
+/* écran du code */
+#gate{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;padding:24px}
+#gate .tag{font:700 13px/1 system-ui,sans-serif;letter-spacing:.2em;color:#ffb4b4;text-transform:uppercase}
+#gate h1{font-size:34px;margin:10px 0 4px}
+#gate p{color:#c9d3e6;margin:0 0 26px}
+#code{width:220px;text-align:center;font:700 40px/1 ui-monospace,Menlo,monospace;letter-spacing:.35em;padding:14px 0 14px .35em;border-radius:14px;border:0;background:#fff;color:var(--ink)}
+#go{margin-top:16px;width:220px;min-height:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font:700 18px system-ui,sans-serif}
+#err{min-height:24px;margin-top:12px;color:#ffb4b4;font:15px system-ui,sans-serif}
+/* carte */
+header{display:flex;align-items:center;justify-content:space-between;color:#fff;margin-bottom:12px}
+header b{font-size:22px}
+header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:10px;padding:6px 10px;font:14px system-ui,sans-serif}
+nav{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav button{flex:1;min-height:44px;border:0;border-radius:12px;background:#1d2c4f;color:#c9d3e6;font:600 15px system-ui,sans-serif}
+nav button.on{background:#fff;color:var(--navy)}
+.sheet{background:var(--card);border-radius:16px;padding:22px 20px;box-shadow:0 10px 30px #0005}
+.sheet h1{font-size:28px;margin:0 0 6px;color:var(--navy)}
+.sheet h2{font-size:19px;color:var(--navy);border-bottom:1px solid var(--line);padding-bottom:6px;margin:26px 0 10px}
+.sheet h2:first-of-type{margin-top:6px}
+.sheet ul,.sheet ol{padding-left:20px}
+.sheet li{margin:8px 0}
+.sheet table{border-collapse:collapse;width:100%;font-size:15px;display:block;overflow-x:auto}
+.sheet th,.sheet td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.sheet th{background:#f1ede4}
+.plan{width:100%;border-radius:10px;border:1px solid var(--line)}
+.secret{display:inline-block;font:700 12px/1 system-ui,sans-serif;letter-spacing:.15em;color:var(--red);border:2px solid var(--red);border-radius:6px;padding:5px 8px;margin-bottom:12px}
+.letter img{width:100%;display:block;border-radius:8px;margin:0 0 14px;box-shadow:0 4px 14px #0003}
+.note{font:14px/1.4 system-ui,sans-serif;color:var(--mute);margin-top:10px}
+</style>
+</head>
+<body>
+<section id="gate">
+  <span class="tag">Confidentiel</span>
+  <h1>Affaire Patrick V. Dupont</h1>
+  <p>Entre ton code à 4 chiffres pour ouvrir ta carte.</p>
+  <form id="f" autocomplete="off">
+    <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Code à 4 chiffres" placeholder="····">
+    <br><button id="go" type="submit">Ouvrir ma carte</button>
+  </form>
+  <div id="err" role="alert"></div>
+</section>
+
+<div id="main" class="wrap hidden">
+  <header><b id="who"></b><button id="out" type="button">Changer de joueur</button></header>
+  <nav>
+    <button type="button" data-v="moi" class="on">Ma carte</button>
+    <button type="button" data-v="patrick">Patrick</button>
+    <button type="button" data-v="lettre">La lettre</button>
+  </nav>
+  <article id="v-moi" class="sheet"><span class="secret">Strictement personnel</span><h1 id="nm"></h1><div id="mine"></div>
+    <p class="note">Ne montre ta carte à personne. Tu peux mentir sur ce qu'elle contient.</p></article>
+  <article id="v-patrick" class="sheet hidden"><h1>Patrick V. Dupont</h1><div id="pat"></div></article>
+  <article id="v-lettre" class="sheet hidden letter"><h1>La lettre de Patrick</h1><p class="note">Pièce n° 1, trouvée dans son bureau. Touchez une page pour l'agrandir.</p>
+    <a href="lettre-1.jpg" target="_blank"><img src="lettre-1.jpg" alt="Lettre de Patrick, page 1"></a>
+    <a href="lettre-2.jpg" target="_blank"><img src="lettre-2.jpg" alt="Lettre de Patrick, page 2"></a></article>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let DATA=null;
+const load=async()=>{if(DATA)return DATA;const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});DATA=await r.json();return DATA};
+async function tryCode(code){
+  const d=await load(),enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+  for(const v of d.vault){
+    try{
+      const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(v.s),iterations:d.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+      const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(v.i)},key,b64(v.c));
+      return JSON.parse(new TextDecoder().decode(pt));
+    }catch(e){}
+  }
+  return null;
+}
+function show(card){
+  $('who').textContent=card.nom;$('nm').textContent=card.nom;$('mine').innerHTML=card.html;$('pat').innerHTML=DATA.patrick;
+  $('gate').classList.add('hidden');$('main').classList.remove('hidden');view('moi');window.scrollTo(0,0);
+}
+function view(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  ['moi','patrick','lettre'].forEach(k=>$('v-'+k).classList.toggle('hidden',k!==v));window.scrollTo(0,0)}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)view(b.dataset.v)});
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();const c=$('code').value.replace(/\D/g,'');
+  if(c.length!==4){$('err').textContent='Le code fait 4 chiffres.';return}
+  $('err').textContent='Ouverture…';$('go').disabled=true;
+  let card=null;try{card=await tryCode(c)}catch(err){$('err').textContent='Connexion impossible. Réessaie.';$('go').disabled=false;return}
+  $('go').disabled=false;
+  if(!card){$('err').textContent='Code inconnu. Vérifie ton papier.';$('code').select();return}
+  $('err').textContent='';try{localStorage.setItem('mp-code',c)}catch(e){}show(card);
+});
+$('out').addEventListener('click',()=>{try{localStorage.removeItem('mp-code')}catch(e){}$('code').value='';$('main').classList.add('hidden');$('gate').classList.remove('hidden');$('code').focus()});
+/* le téléphone se souvient du code : réouverture directe */
+(async()=>{let c=null;try{c=localStorage.getItem('mp-code')}catch(e){}if(c){const card=await tryCode(c).catch(()=>null);if(card){show(card);return}}})();
+}
+</script>
+</body>
+</html>
