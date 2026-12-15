@@ -183,7 +183,7 @@ function home(){chargeVoix();$('app').innerHTML=`<div class="home">
  <button class="icon" data-go="notes"><span style="background:#f2c230;color:#3a2a00">✎</span>Notes</button>
  <button class="icon" data-go="photos"><span style="background:linear-gradient(135deg,#ff7a59,#7a5cff)">◐</span>Photos</button>
  <button class="icon" data-go="quiz"><span style="background:#2f7cf6">?</span>Quiz</button>
- <button class="icon" data-go="flamant"><span class="${P.quiz&&P.voix?'':'off'}" style="background:#ff86ab">${P.quiz&&P.voix?ICON.fla:ICON.cad}</span>Flamant</button>
+ <button class="icon" data-go="flamant"><span class="${P.quiz?'':'off'}" style="background:#ff86ab">${P.quiz?ICON.fla:ICON.cad}</span>Floppy Flamant</button>
  ${P.mandat?'<button class="icon" data-go="mandat"><span style="background:#f7f1e1;color:#b3172b">§</span>Mandat</button>':''}
  </div><div class="dock"></div>`}
 function bar(title,back,mj){return`<div class="top"><button data-go="${back}">‹ Retour</button><h1${mj?` data-mj="${mj}"`:''}>${esc(title)}</h1></div>`}
@@ -231,7 +231,7 @@ const TRICOT=[
 ["Dernière question. Au tricot, une maille à l’endroit, une maille à…",["L’envers","L’ail","L’étroit","Marseille"]],
 ["Dernière question. Dans quoi une aiguille est-elle réputée introuvable ?",["Une botte de foin","Une bouillabaisse","Un sac de sport","Le budget de JB"]]
 ];
-const SERIE=8,BUT=15,CLE='tel-jeu';
+const SERIE=8,BUT=15,CLE='tel-jeu-2';
 const P0={quiz:false,code:false,ec:[],voix:false,mandat:false};
 let P={...P0},qz=null,G=null,defaites=0,deck=[],deckT=[];
 try{P={...P,...JSON.parse(localStorage.getItem(CLE)||'{}')}}catch(e){}
@@ -239,29 +239,28 @@ const saveP=()=>{try{localStorage.setItem(CLE,JSON.stringify(P))}catch(e){}};
 function resetJeu(){stopGame();P={...P0,ec:[]};stopSon();essais=0;bloque=0;saisie='';qz=null;defaites=0;deck=[];deckT=[];try{localStorage.removeItem(CLE)}catch(e){}}
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function nextQ(){const last=qz.ok===SERIE-1;if(last){if(!deckT.length)deckT=mix(TRICOT);qz.q=deckT.pop()}else{if(!deck.length)deck=mix(QUIZ);qz.q=deck.pop()}qz.opts=mix(qz.q[1]);qz.wait=false}
-function quiz(){if(P.quiz){$('app').innerHTML=bar('Quiz','home')+`<div class="scr jx"><p class="jt">${SERIE} sur ${SERIE}.</p><p>${P.voix?'Le jeu du flamant est débloqué.':'Prochaine étape : le répondeur de Patrick.'}</p><button class="jb" data-go="${P.voix?'flamant':'repondeur'}">${P.voix?'Jouer':'Ouvrir le répondeur'}</button></div>`;return}
+function quiz(){if(P.quiz){$('app').innerHTML=bar('Quiz','home')+`<div class="scr jx"><p class="jt">${SERIE} sur ${SERIE}.</p><p>Floppy Flamant est débloqué.</p><button class="jb" data-go="flamant">Jouer</button></div>`;return}
  qz={ok:0};nextQ();showQ()}
 function showQ(){$('app').innerHTML=bar('Quiz','home','quiz')+`<div class="scr"><div class="dots" aria-label="${qz.ok} bonnes réponses sur ${SERIE}">${Array.from({length:SERIE},(_,i)=>`<i class="${i<qz.ok?'on':''}"></i>`).join('')}</div><p class="jr">${SERIE} bonnes réponses d’affilée. Une erreur, et on repart de zéro.</p><h2 class="jq">${esc(qz.q[0])}</h2>${qz.opts.map((o,i)=>`<button class="jo" data-q="${i}">${esc(o)}</button>`).join('')}<p class="jf" id="jf" aria-live="polite"></p></div>`}
 function answer(i,b){if(!qz||qz.wait)return;const me=qz;me.wait=true;const ok=me.opts[i]===me.q[1][0];b.classList.add(ok?'good':'badq');
  if(ok){me.ok++;$('jf').textContent=me.ok===SERIE?'Gagné !':'Exact.';setTimeout(()=>{if(qz!==me||!$('jf'))return;if(me.ok===SERIE){P.quiz=true;saveP();quiz()}else{nextQ();showQ()}},800)}
  else{$('jf').textContent=me.ok?`Raté. Série perdue à ${me.ok} sur ${SERIE}.`:'Raté.';setTimeout(()=>{if(qz!==me||!$('jf'))return;me.ok=0;nextQ();showQ()},1800)}}
 /* répondeur : 3 messages derrière un code à 4 chiffres (carte d'identité de Patrick) */
-const VOIX=[{nom:'Olivier',heure:'17:12',f:'olivier',d:18},{nom:'Fabrice',heure:'17:25',f:'fabrice',d:21},{nom:'Aude',heure:'17:38',f:'aude',d:19}];
+const VOIX=[{nom:'Olivier',heure:'17:12',f:'olivier',d:17},{nom:'Fabrice',heure:'17:25',f:'fabrice',d:26},{nom:'Aude',heure:'17:38',f:'aude',d:21}];
 let son=null,sonI=-1,saisie='',essais=0,bloque=0,tic=null;
 const codeRep=()=>String(T.code||'1963');
-function chargeVoix(){for(const v of VOIX)if(!v.url&&!v.p)v.p=fetch(`voix/${v.f}.mp3?v=2`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.url=URL.createObjectURL(b)}).catch(()=>{v.p=null})}
+function chargeVoix(){for(const v of VOIX)if(!v.url&&!v.p)v.p=fetch(`voix/${v.f}.mp3?v=3`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.url=URL.createObjectURL(b)}).catch(()=>{v.p=null})}
 function stopSon(){if(son){const a=son;son=null;sonI=-1;a.onended=a.ontimeupdate=a.onerror=null;a.pause()}}
 const mmss=n=>`0:${String(Math.round(n)).padStart(2,'0')}`;
 function repondeur(){chargeVoix();clearInterval(tic);
  if(!P.code){$('app').innerHTML=bar('Répondeur','home','voix')+`<div class="scr rep"><p class="jt">3 nouveaux messages</p><p class="rh">Code à 4 chiffres. Indice : « mon année de naissance »</p><div class="pts" id="pts"></div><p class="jf" id="rf" aria-live="polite"></p><div class="pav">${[1,2,3,4,5,6,7,8,9,'',0,'‹'].map(k=>k===''?'<span></span>':`<button data-k="${k}"${k==='‹'?' aria-label="Effacer"':''}>${k}</button>`).join('')}</div></div>`;points();attente();return}
- $('app').innerHTML=bar('Répondeur','home','voix')+`<div class="scr">${VOIX.map((v,i)=>`<div class="vm"><button class="vp" data-v="${i}" aria-label="Écouter ${esc(v.nom)}"></button><div class="vt"><b>${esc(v.nom)}</b><small>Aujourd’hui, ${v.heure}</small><div class="vb"><i id="vb${i}"></i></div></div><span class="vd" id="vd${i}">${mmss(v.d)}</span></div>`).join('')}<p class="jf" id="rf" aria-live="polite"></p><div id="rs"></div></div>`;etatVoix()}
+ $('app').innerHTML=bar('Répondeur','home','voix')+`<div class="scr">${VOIX.map((v,i)=>`<div class="vm"><button class="vp" data-v="${i}" aria-label="Écouter ${esc(v.nom)}"></button><div class="vt"><b>${esc(v.nom)}</b><small>Aujourd’hui, ${v.heure}</small><div class="vb"><i id="vb${i}"></i></div></div><span class="vd" id="vd${i}">${mmss(v.d)}</span></div>`).join('')}<p class="jf" id="rf" aria-live="polite"></p></div>`;etatVoix()}
 function points(){const e=$('pts');if(e)e.innerHTML=[0,1,2,3].map(i=>`<i class="${i<saisie.length?'on':''}"></i>`).join('')}
 function attente(){const r=Math.ceil((bloque-Date.now())/1000);if(r<=0)return false;const go=()=>{const n=Math.ceil((bloque-Date.now())/1000),e=$('rf');if(!e||!$('pts')){clearInterval(tic);return}if(n<=0){clearInterval(tic);e.textContent='';return}e.textContent=`Trop d’essais. Attendez ${n} s.`};clearInterval(tic);tic=setInterval(go,500);go();return true}
 function touche(k){if(Date.now()<bloque)return;if(k==='‹'){saisie=saisie.slice(0,-1);points();return}if(saisie.length>=4)return;saisie+=k;$('rf').textContent='';points();if(saisie.length<4)return;
  const c=saisie;setTimeout(()=>{if(saisie!==c||!$('pts'))return;saisie='';if(c===codeRep()){P.code=true;saveP();repondeur();return}points();essais++;if(essais%3===0){bloque=Date.now()+30000;attente()}else $('rf').textContent='Code incorrect.'},250)}
-function etatVoix(){VOIX.forEach((v,i)=>{const b=document.querySelector(`[data-v="${i}"]`);if(b){b.classList.toggle('on',sonI===i);b.classList.toggle('lu',P.ec.includes(i))}});
- const e=$('rs');if(e)e.innerHTML=P.voix?`<div class="jx"><button class="jb" data-go="${P.quiz?'flamant':'quiz'}">${P.quiz?'Jeu du flamant débloqué : jouer':'Ouvrir le quiz'}</button></div>`:''}
-function lecture(i){if(sonI===i){stopSon();etatVoix();return}stopSon();resetMic('lecture du répondeur');const v=VOIX[i],a=new Audio(v.url||`voix/${v.f}.mp3?v=2`);son=a;sonI=i;$('rf').textContent='';
+function etatVoix(){VOIX.forEach((v,i)=>{const b=document.querySelector(`[data-v="${i}"]`);if(b){b.classList.toggle('on',sonI===i);b.classList.toggle('lu',P.ec.includes(i))}});}
+function lecture(i){if(sonI===i){stopSon();etatVoix();return}stopSon();resetMic('lecture du répondeur');const v=VOIX[i],a=new Audio(v.url||`voix/${v.f}.mp3?v=3`);son=a;sonI=i;$('rf').textContent='';
  a.ontimeupdate=()=>{const b=$('vb'+i),d=a.duration||v.d;if(b)b.style.width=Math.min(100,a.currentTime/d*100)+'%'};
  a.onended=()=>{if(!P.ec.includes(i))P.ec=[...P.ec,i];if(P.ec.length===VOIX.length)P.voix=true;saveP();son=null;sonI=-1;etatVoix()};
  const ko=()=>{if(son!==a)return;stopSon();etatVoix();const e=$('rf');if(e)e.textContent='Lecture impossible. Touchez de nouveau.'};a.onerror=ko;const q=a.play();if(q&&q.catch)q.catch(ko);etatVoix()}
@@ -280,8 +279,8 @@ function flam(c,x,y,v,t){c.save();c.translate(x,y);c.rotate(Math.max(-.35,Math.m
  c.beginPath();c.arc(21,-17,5,0,7);c.fill();c.fillStyle='#fff3e8';c.beginPath();c.moveTo(24,-20);c.quadraticCurveTo(33,-18,31,-10);c.lineTo(25,-14);c.fill();c.fillStyle='#1a1420';c.beginPath();c.moveTo(31.5,-14);c.lineTo(31,-8.5);c.lineTo(27.5,-12.5);c.fill();c.beginPath();c.arc(22,-18.5,1.2,0,7);c.fill();
  const w=Math.sin(t*(v<0?26:9))*9;c.fillStyle='#e0567f';c.beginPath();c.moveTo(7,-1);c.quadraticCurveTo(-4,-12-w,-19,-5-w);c.quadraticCurveTo(-8,5,7,-1);c.fill();c.restore()}
 function flamant(){stopGame();
- if(!P.quiz||!P.voix){$('app').innerHTML=bar('Flamant','home')+`<div class="scr jx"><p class="jt">Verrouillé</p><p>Pour jouer, il reste à :</p>${P.quiz?'':`<p><b>Réussir le quiz</b>, ${SERIE} bonnes réponses d’affilée</p>`}${P.voix?'':'<p><b>Écouter le répondeur</b>, les 3 messages</p>'}<button class="jb" data-go="${P.quiz?'repondeur':'quiz'}">${P.quiz?'Ouvrir le répondeur':'Ouvrir le quiz'}</button></div>`;return}
- $('app').innerHTML=bar('Flamant','home','flamant')+`<div class="gbox"><canvas id="gc" aria-label="Jeu du flamant"></canvas><div class="gsc" id="gsc">0 / ${BUT}</div><div class="gmsg" id="gmsg"></div></div>`;
+ if(!P.quiz){$('app').innerHTML=bar('Floppy Flamant','home')+`<div class="scr jx"><p class="jt">Verrouillé</p><p>Réussissez d’abord le quiz : ${SERIE} bonnes réponses d’affilée.</p><button class="jb" data-go="quiz">Ouvrir le quiz</button></div>`;return}
+ $('app').innerHTML=bar('Floppy Flamant','home','flamant')+`<div class="gbox"><canvas id="gc" aria-label="Jeu du flamant"></canvas><div class="gsc" id="gsc">0 / ${BUT}</div><div class="gmsg" id="gmsg"></div></div>`;
  const cv=$('gc'),box=cv.parentElement,W=360,H=Math.max(300,Math.round(W*box.clientHeight/box.clientWidth)),k=Math.min(3,window.devicePixelRatio||1)*box.clientWidth/W;
  cv.width=Math.round(W*k);cv.height=Math.round(H*k);const c=cv.getContext('2d');c.scale(k,k);const SOL=H-40,X=96;
  const ciel=c.createLinearGradient(0,0,0,SOL);ciel.addColorStop(0,'#16234f');ciel.addColorStop(.55,'#4c3f86');ciel.addColorStop(1,'#e58a74');
@@ -309,7 +308,7 @@ function flamant(){stopGame();
   if(g.st==='pret')g.y=H*.42+Math.sin(g.t*3)*6;dessin();g.raf=requestAnimationFrame(boucle)};
  const tape=e=>{if(e)e.preventDefault();if(G!==g)return;if(g.st==='perdu'){if(performance.now()-g.fin<600)return;raz();g.st='pret'}if(g.st==='pret'){raz();g.st='vol';msg('')}g.v=-365};
  cv.addEventListener('pointerdown',tape);g.tape=tape;raz();msg(`Touchez l’écran pour battre des ailes. ${BUT} sapins à passer.`);g.raf=requestAnimationFrame(boucle)}
-function mandat(){stopGame();$('app').innerHTML=bar('Mandat','home')+`<div class="scr"><div class="mandat"><small>Jeudi 17 décembre</small><h2>Mandat de perquisition</h2><p><b>Le mandat de perquisition a été obtenu.</b></p><p>Les portes s’ouvrent :</p><ul><li>Bureau d’Olivier</li><li>Bureau de Fabrice</li><li>Bureau d’Aude</li></ul><p>Montrez cet écran à un enquêteur.</p><span class="tampon">Accordé</span></div></div>`}
+function mandat(){stopGame();if(!P.mandat)return home();$('app').innerHTML=bar('Mandat','home')+`<div class="scr"><div class="mandat"><small>Jeudi 17 décembre</small><h2>Mandat de perquisition</h2><p><b>Le mandat de perquisition a été obtenu.</b></p><p>Les portes s’ouvrent :</p><ul><li>Bureau d’Olivier</li><li>Bureau de Fabrice</li><li>Bureau d’Aude</li></ul><p>Montrez cet écran à un enquêteur.</p><span class="tampon">Accordé</span></div></div>`}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&son){stopSon();etatVoix()}if(document.hidden&&G&&G.st==='vol'){G.st='pret';const m=$('gmsg');if(m){m.textContent='Pause. Touchez pour recommencer.';m.classList.remove('hidden')}}});
 /* secours MJ : appui long de 2 s sur le titre « Quiz », « Répondeur » ou « Flamant » pour passer l'épreuve */
 let mjt=null;$('app').addEventListener('pointerdown',e=>{const h=e.target.closest('h1[data-mj]');if(!h)return;clearTimeout(mjt);mjt=setTimeout(()=>{if(!document.contains(h))return;if(h.dataset.mj==='quiz'){P.quiz=true;saveP();quiz()}else if(h.dataset.mj==='voix'){P.code=P.voix=true;P.ec=[0,1,2];saveP();stopSon();repondeur()}else{P.mandat=true;saveP();mandat()}},2000)});
