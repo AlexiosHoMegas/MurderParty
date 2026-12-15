@@ -1,12 +1,23 @@
 {
- "v": 1,
- "at": 2,
- "mot": "ROTTERDAM",
- "enigme": "DORMATTER",
- "indice": "ce qui essuie tout",
- "heure": "18:15",
+ "at": 1797347552623,
  "date": "jeudi 17 décembre",
+ "enigme": "DORMATTER",
  "fond": "",
+ "heure": "18:15",
+ "indice": "ce qui essuie tout",
+ "mot": "ROTTERDAM",
+ "notes": [
+  {
+   "date": "mercredi 16 décembre",
+   "texte": "Déposer la contribution THT avant le 18 midi.\nRelancer JB sur la v28.\nToast de Noël 17:45.",
+   "titre": "À faire"
+  },
+  {
+   "date": "lundi 7 décembre",
+   "texte": "Je ne note jamais mes mots de passe.\nMon environnement me suffit.",
+   "titre": "Mots de passe"
+  }
+ ],
  "notifs": [
   {
    "app": "Calendrier",
@@ -22,6 +33,23 @@
    "app": "Appels",
    "heure": "17:52",
    "texte": "3 appels manqués"
+  }
+ ],
+ "photos": [
+  {
+   "legende": "Team event · photo prise par Fanny",
+   "source": "dessin:team",
+   "visible": true
+  },
+  {
+   "legende": "Réunion de concertation THT",
+   "source": "dessin:aude",
+   "visible": true
+  },
+  {
+   "legende": "Sommet du Ventoux",
+   "source": "dessin:ventoux",
+   "visible": true
   }
  ],
  "threads": [
@@ -56,7 +84,6 @@
    "nom": "Thierry"
   },
   {
-   "nom": "R.V.",
    "couleur": "#7a5cff",
    "msgs": [
     {
@@ -65,23 +92,23 @@
     },
     {
      "de": "eux",
-     "texte": "Tout est prêt pour le 18 ?",
-     "heure": "22:14"
+     "heure": "22:14",
+     "texte": "Tout est prêt pour le 18 ?"
     },
     {
      "de": "moi",
-     "texte": "Contribution bouclée. La THT ne passera pas.",
-     "heure": "22:20"
+     "heure": "22:20",
+     "texte": "Contribution bouclée. La THT ne passera pas."
     },
     {
      "de": "eux",
-     "texte": "Parfait, cousin. On fête ça le 19.",
-     "heure": "22:21"
+     "heure": "22:21",
+     "texte": "Parfait, cousin. On fête ça le 19."
     }
-   ]
+   ],
+   "nom": "R.V."
   },
   {
-   "nom": "Astrid",
    "couleur": "#2fbf71",
    "msgs": [
     {
@@ -90,18 +117,18 @@
     },
     {
      "de": "eux",
-     "texte": "Counting on you for the toast tonight. Congrats again on Rotterdam!",
-     "heure": "12:30"
+     "heure": "12:30",
+     "texte": "Counting on you for the toast tonight. Congrats again on Rotterdam!"
     },
     {
      "de": "moi",
-     "texte": "Wouldn’t miss it.",
-     "heure": "12:41"
+     "heure": "12:41",
+     "texte": "Wouldn’t miss it."
     }
-   ]
+   ],
+   "nom": "Astrid"
   },
   {
-   "nom": "JB",
    "couleur": "#f2a20c",
    "msgs": [
     {
@@ -110,49 +137,23 @@
     },
     {
      "de": "eux",
-     "texte": "v28 dans ta boîte. Promis c’est la dernière.",
-     "heure": "16:58"
+     "heure": "16:58",
+     "texte": "v28 dans ta boîte. Promis c’est la dernière."
     },
     {
      "de": "moi",
-     "texte": "J’ai trois commentaires.",
-     "heure": "17:02"
+     "heure": "17:02",
+     "texte": "J’ai trois commentaires."
     },
     {
      "de": "eux",
-     "texte": "…",
-     "heure": "17:03"
+     "heure": "17:03",
+     "texte": "…"
     }
-   ]
+   ],
+   "nom": "JB"
   }
  ],
- "notes": [
-  {
-   "date": "mercredi 16 décembre",
-   "texte": "Déposer la contribution THT avant le 18 midi.\nRelancer JB sur la v28.\nToast de Noël 17:45.",
-   "titre": "À faire"
-  },
-  {
-   "date": "lundi 7 décembre",
-   "texte": "Je ne note jamais mes mots de passe.\nMon environnement me suffit.",
-   "titre": "Mots de passe"
-  }
- ],
- "photos": [
-  {
-   "source": "dessin:team",
-   "legende": "Team event · photo prise par Fanny",
-   "visible": true
-  },
-  {
-   "source": "dessin:aude",
-   "legende": "Réunion de concertation THT",
-   "visible": true
-  },
-  {
-   "source": "dessin:ventoux",
-   "legende": "Sommet du Ventoux",
-   "visible": true
-  }
- ]
+ "url": "https://alexioshomegas.github.io/MurderParty/",
+ "v": 1
 }

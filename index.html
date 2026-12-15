@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .notif small{float:right;color:var(--mute)}
 .spacer{flex:1}
 .hint{font-size:16px;color:var(--ink);text-align:center;margin-bottom:14px;background:rgba(5,8,15,.55);padding:8px 14px;border-radius:14px}
-.mic{width:92px;height:92px;border-radius:50%;border:0;background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);position:relative}
+.mic{flex:none;width:92px;height:92px;border-radius:50%;border:0;background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);position:relative}
 .mic svg{width:40px;height:40px}
 .mic.on{background:var(--red);color:#fff}
 .mic.on::before,.mic.on::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:3px solid var(--red);animation:pulse 1.4s ease-out infinite}
@@ -55,7 +55,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kb{width:100%;display:flex;gap:8px;margin-top:8px}
 .kb input{flex:1;min-height:48px;border-radius:12px;border:0;padding:0 14px;font-size:18px;background:rgba(255,255,255,.92);color:#111}
 .kb button{min-height:48px;border-radius:12px;border:0;padding:0 16px;background:var(--red);color:#fff;font-weight:700}
-.foot{font-size:13px;color:var(--mute);margin-top:12px;text-align:center}
+.foot{font-size:14px;color:var(--ink);background:rgba(5,8,15,.6);border-radius:14px;padding:6px 12px;margin-top:10px;text-align:center}
+.lock{overflow-y:auto}
+.lock>*{flex-shrink:0}
+.spacer{min-height:10px}
+#clock,#sbt{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#sbt{padding:14px 26px;margin:-14px -26px}
+@media(max-height:760px){
+.lock{padding:40px 20px 14px}.lock .day{font-size:17px;margin-top:4px}.lock .clock{font-size:72px}
+#notifs{margin-top:12px!important}.notif{font-size:14px;line-height:1.3;padding:8px 12px}.notif b{font-size:13px;margin-bottom:0}
+.hint{font-size:15px;line-height:1.3;margin-bottom:10px;padding:6px 14px}.mic{width:76px;height:76px}.say{font-size:16px;min-height:0;margin-top:10px}}
+@media(max-height:600px){.lock{padding-top:34px}.lock .clock{font-size:58px}.mic{width:64px;height:64px}.notif{padding:6px 12px;margin-top:5px!important}}
 </style>
 <div class="stripe2" aria-hidden="true"></div><div class="stripe" aria-hidden="true"></div>
 <div class="sb"><span id="sbt">18:15</span><span class="ic"><span>4G</span><span class="bat" aria-label="Batterie faible"></span></span></div>
@@ -67,9 +77,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="spacer"></div>
   <div class="hint">Mot de passe vocal.<br>Indice : « <span id="hintt">ce qui essuie tout</span> »</div>
   <button class="mic" id="mic" aria-label="Dire le mot de passe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <div class="say" id="say" aria-live="polite">Touchez le micro et dites le mot de passe</div>
+  <div class="say" id="say" aria-live="polite">Touchez le micro et parlez</div>
   <form class="kb hidden" id="kb"><input id="kbi" autocomplete="off" autocapitalize="characters" aria-label="Mot de passe"><button>OK</button></form>
-  <div class="foot hidden" id="nomic">Micro indisponible sur cet appareil : un enquêteur saisit le mot.</div>
+  <div class="foot hidden" id="nomic">Micro indisponible : appelez un enquêteur.</div>
 </section>
 
 <style>
@@ -102,7 +112,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .big{border-radius:10px;overflow:hidden;background:#000}
 .cap{color:var(--mute);font-size:14px;margin:10px 2px}
 </style>
-<pre id="dbg" class="hidden" style="position:absolute;left:8px;right:8px;bottom:8px;z-index:9;max-height:38%;overflow:auto;margin:0;padding:8px;background:rgba(0,0,0,.85);color:#9f9;font:12px/1.35 monospace;border-radius:8px;white-space:pre-wrap"></pre>
+<pre id="dbg" class="hidden" style="position:absolute;left:8px;right:8px;bottom:236px;z-index:9;max-height:30%;overflow:auto;pointer-events:none;margin:0;padding:8px;background:rgba(0,0,0,.85);color:#9f9;font:12px/1.35 monospace;border-radius:8px;white-space:pre-wrap"></pre>
 <section class="app hidden" id="app" aria-label="Téléphone déverrouillé"></section>
 
 
@@ -121,10 +131,9 @@ function matches(raw){const t=norm(raw);if(!t)return false;
  return false}
 
 /* ----- contenu du téléphone : jumeau numérique ----- */
-const DEF={"v": 1, "at": 0, "mot": "ROTTERDAM", "enigme": "DORMATTER", "indice": "ce qui essuie tout", "heure": "18:15", "date": "jeudi 17 décembre", "fond": "", "notifs": [{"app": "Calendrier", "heure": "Ce soir", "texte": "21:00 · Paris – Marseille · Parc des Princes"}, {"app": "Messages · Thierry", "heure": "17:49", "texte": "Message envoyé. Contenu masqué sur l’écran verrouillé."}, {"app": "Appels", "heure": "17:52", "texte": "3 appels manqués"}], "threads": [{"couleur": "#e3263b", "msgs": [{"de": "jour", "texte": "mardi 15 décembre"}, {"de": "eux", "heure": "19:02", "texte": "Courage pour jeudi. Et méfie-toi d’Aude, elle ne lâchera rien sur la THT."}, {"de": "moi", "heure": "19:10", "texte": "Elle ne me fait pas peur."}, {"de": "jour", "texte": "Aujourd’hui"}, {"de": "moi", "heure": "17:49", "statut": "Distribué", "texte": "Aude vient d’entrer dans mon bureau avec son tricot. Elle a une drôle de tête…"}], "nom": "Thierry"}, {"nom": "R.V.", "couleur": "#7a5cff", "msgs": [{"de": "jour", "texte": "mercredi 16 décembre"}, {"de": "eux", "texte": "Tout est prêt pour le 18 ?", "heure": "22:14"}, {"de": "moi", "texte": "Contribution bouclée. La THT ne passera pas.", "heure": "22:20"}, {"de": "eux", "texte": "Parfait, cousin. On fête ça le 19.", "heure": "22:21"}]}, {"nom": "Astrid", "couleur": "#2fbf71", "msgs": [{"de": "jour", "texte": "Aujourd’hui"}, {"de": "eux", "texte": "Counting on you for the toast tonight. Congrats again on Rotterdam!", "heure": "12:30"}, {"de": "moi", "texte": "Wouldn’t miss it.", "heure": "12:41"}]}, {"nom": "JB", "couleur": "#f2a20c", "msgs": [{"de": "jour", "texte": "Aujourd’hui"}, {"de": "eux", "texte": "v28 dans ta boîte. Promis c’est la dernière.", "heure": "16:58"}, {"de": "moi", "texte": "J’ai trois commentaires.", "heure": "17:02"}, {"de": "eux", "texte": "…", "heure": "17:03"}]}], "notes": [{"date": "mercredi 16 décembre", "texte": "Déposer la contribution THT avant le 18 midi.\nRelancer JB sur la v28.\nToast de Noël 17:45.", "titre": "À faire"}, {"date": "lundi 7 décembre", "texte": "Je ne note jamais mes mots de passe.\nMon environnement me suffit.", "titre": "Mots de passe"}], "photos": [{"source": "dessin:team", "legende": "Team event · photo prise par Fanny", "visible": true}, {"source": "dessin:aude", "legende": "Réunion de concertation THT", "visible": true}, {"source": "dessin:ventoux", "legende": "Sommet du Ventoux", "visible": true}]};
-const stamp=(t,x=356,y=376)=>`<text x="${x}" y="${y}" text-anchor="end" font-family="monospace" font-size="20" font-weight="700" fill="#ff8c1a" stroke="#3a1600" stroke-width=".6">${t}</text>`;
+const DEF={"at": 1797347552623, "date": "jeudi 17 décembre", "enigme": "DORMATTER", "fond": "", "heure": "18:15", "indice": "ce qui essuie tout", "mot": "ROTTERDAM", "notes": [{"date": "mercredi 16 décembre", "texte": "Déposer la contribution THT avant le 18 midi.\nRelancer JB sur la v28.\nToast de Noël 17:45.", "titre": "À faire"}, {"date": "lundi 7 décembre", "texte": "Je ne note jamais mes mots de passe.\nMon environnement me suffit.", "titre": "Mots de passe"}], "notifs": [{"app": "Calendrier", "heure": "Ce soir", "texte": "21:00 · Paris – Marseille · Parc des Princes"}, {"app": "Messages · Thierry", "heure": "17:49", "texte": "Message envoyé. Contenu masqué sur l’écran verrouillé."}, {"app": "Appels", "heure": "17:52", "texte": "3 appels manqués"}], "photos": [{"legende": "Team event · photo prise par Fanny", "source": "dessin:team", "visible": true}, {"legende": "Réunion de concertation THT", "source": "dessin:aude", "visible": true}, {"legende": "Sommet du Ventoux", "source": "dessin:ventoux", "visible": true}], "threads": [{"couleur": "#e3263b", "msgs": [{"de": "jour", "texte": "mardi 15 décembre"}, {"de": "eux", "heure": "19:02", "texte": "Courage pour jeudi. Et méfie-toi d’Aude, elle ne lâchera rien sur la THT."}, {"de": "moi", "heure": "19:10", "texte": "Elle ne me fait pas peur."}, {"de": "jour", "texte": "Aujourd’hui"}, {"de": "moi", "heure": "17:49", "statut": "Distribué", "texte": "Aude vient d’entrer dans mon bureau avec son tricot. Elle a une drôle de tête…"}], "nom": "Thierry"}, {"couleur": "#7a5cff", "msgs": [{"de": "jour", "texte": "mercredi 16 décembre"}, {"de": "eux", "heure": "22:14", "texte": "Tout est prêt pour le 18 ?"}, {"de": "moi", "heure": "22:20", "texte": "Contribution bouclée. La THT ne passera pas."}, {"de": "eux", "heure": "22:21", "texte": "Parfait, cousin. On fête ça le 19."}], "nom": "R.V."}, {"couleur": "#2fbf71", "msgs": [{"de": "jour", "texte": "Aujourd’hui"}, {"de": "eux", "heure": "12:30", "texte": "Counting on you for the toast tonight. Congrats again on Rotterdam!"}, {"de": "moi", "heure": "12:41", "texte": "Wouldn’t miss it."}], "nom": "Astrid"}, {"couleur": "#f2a20c", "msgs": [{"de": "jour", "texte": "Aujourd’hui"}, {"de": "eux", "heure": "16:58", "texte": "v28 dans ta boîte. Promis c’est la dernière."}, {"de": "moi", "heure": "17:02", "texte": "J’ai trois commentaires."}, {"de": "eux", "heure": "17:03", "texte": "…"}], "nom": "JB"}], "url": "https://alexioshomegas.github.io/MurderParty/", "v": 1};
 const PHOTOS=[
- {id:'team',cap:'Team event · photo prise par Fanny',svg:`<svg viewBox="0 0 380 390" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c37a"/><stop offset="1" stop-color="#c9773d"/></linearGradient></defs><rect width="380" height="390" fill="url(#g1)"/><rect y="250" width="380" height="140" fill="#6b3b1f"/><rect x="40" y="120" width="300" height="150" rx="8" fill="#8f4f28"/>${[70,130,190,250,310].map((x,i)=>`<g transform="translate(${x} ${150+(i%2)*10})"><circle r="22" fill="${['#2b2b2b','#e8b48a','#5b3a29','#f0c9a0','#3d2a1e'][i]}"/><rect x="-26" y="20" width="52" height="80" rx="18" fill="${['#1d4ed8','#c8102e','#2f6f4f','#7a5cff','#f2a20c'][i]}"/></g>`).join('')}<rect x="168" y="255" width="44" height="22" rx="4" fill="#fff" opacity=".85"/>${stamp('8')}<text x="20" y="376" font-family="monospace" font-size="15" fill="#ff8c1a">'26 10 08</text></svg>`},
+ {id:'team',cap:'Team event · photo prise par Fanny',svg:`<svg viewBox="0 0 380 390" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c37a"/><stop offset="1" stop-color="#c9773d"/></linearGradient></defs><rect width="380" height="390" fill="url(#g1)"/><rect y="250" width="380" height="140" fill="#6b3b1f"/><rect x="40" y="120" width="300" height="150" rx="8" fill="#8f4f28"/>${[70,130,190,250,310].map((x,i)=>`<g transform="translate(${x} ${150+(i%2)*10})"><circle r="22" fill="${['#2b2b2b','#e8b48a','#5b3a29','#f0c9a0','#3d2a1e'][i]}"/><rect x="-26" y="20" width="52" height="80" rx="18" fill="${['#1d4ed8','#c8102e','#2f6f4f','#7a5cff','#f2a20c'][i]}"/></g>`).join('')}<rect x="168" y="255" width="44" height="22" rx="4" fill="#fff" opacity=".85"/></svg>`},
  {id:'aude',cap:'Réunion de concertation THT',svg:`<svg viewBox="0 0 380 390" xmlns="http://www.w3.org/2000/svg"><rect width="380" height="390" fill="#d9dde6"/><rect y="0" width="380" height="150" fill="#eef0f5"/><rect x="30" y="40" width="140" height="80" fill="#fff" stroke="#9aa3b5"/><text x="100" y="86" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#4a5470">Ligne THT</text><rect y="210" width="380" height="40" fill="#7b5a3c"/><rect y="250" width="380" height="140" fill="#4b5563" opacity=".35"/><g transform="translate(190 170)"><circle r="30" fill="#c58b62"/><path d="M-30 -8 Q0 -48 30 -8 Q34 22 22 40 L-22 40 Q-34 22 -30 -8z" fill="#3a2418"/><rect x="-44" y="30" width="88" height="70" rx="24" fill="#2f6f4f"/></g><g transform="translate(190 300)"><circle r="26" fill="#e3263b"/><circle r="26" fill="none" stroke="#b81a2c" stroke-width="3" stroke-dasharray="6 5"/><line x1="-70" y1="-50" x2="12" y2="6" stroke="#c9ccd3" stroke-width="5" stroke-linecap="round"/><line x1="70" y1="-50" x2="-12" y2="6" stroke="#c9ccd3" stroke-width="5" stroke-linecap="round"/><path d="M26 0 Q70 10 60 60" fill="none" stroke="#e3263b" stroke-width="3"/></g><text x="190" y="378" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#4a5470">sous la table…</text></svg>`},
  {id:'ventoux',cap:'Sommet du Ventoux',svg:`<svg viewBox="0 0 380 390" xmlns="http://www.w3.org/2000/svg"><rect width="380" height="390" fill="#8cc4f0"/><path d="M0 300 L150 120 L230 190 L380 90 L380 390 L0 390z" fill="#cfd4da"/><path d="M150 120 L180 155 L120 190z" fill="#fff"/><rect x="250" y="60" width="16" height="120" fill="#e3263b"/><rect x="246" y="40" width="24" height="26" rx="4" fill="#e3263b"/><g transform="translate(110 280)"><circle cx="-40" cy="40" r="30" fill="none" stroke="#111" stroke-width="5"/><circle cx="40" cy="40" r="30" fill="none" stroke="#111" stroke-width="5"/><path d="M-40 40 L-5 0 L40 40 M-5 0 L20 0" stroke="#111" stroke-width="5" fill="none"/><circle cx="0" cy="-48" r="12" fill="#e8b48a"/><path d="M0 -36 L8 -6 L-5 0" stroke="#1d4ed8" stroke-width="10" fill="none" stroke-linecap="round"/></g></svg>`}
 ];
@@ -161,7 +170,7 @@ $('app').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),th=e
 /* sources : lien ?z= (envoyé depuis la page d'enquête), mémoire de l'appareil, content.json du dépôt ; la plus récente gagne */
 const fromB64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 async function unz(z){const st=new Blob([fromB64(z)]).stream().pipeThrough(new DecompressionStream('deflate'));return JSON.parse(await new Response(st).text())}
-async function boot(){const q=new URLSearchParams(location.search),c=[];
+async function boot(){const q=new URLSearchParams(location.search),c=[DEF];
  if(q.get('z')){try{const t=await unz(q.get('z'));c.push(t);try{localStorage.setItem('tel-twin',JSON.stringify(t))}catch(e){}}catch(e){}}
  if(q.get('k')){try{const k=JSON.parse(new TextDecoder().decode(fromB64(q.get('k'))));c.push({...DEF,mot:k.m||DEF.mot,indice:k.i||DEF.indice,at:1})}catch(e){}}
  if(q.get('z')||q.get('k'))history.replaceState(null,'',location.pathname+location.hash);
@@ -174,7 +183,7 @@ async function boot(){const q=new URLSearchParams(location.search),c=[];
 let unlocked=false;
 function unlock(){if(unlocked)return;unlocked=true;stopMic();$('say').textContent='Déverrouillé';$('say').classList.remove('bad');
  setTimeout(()=>{$('lock').classList.add('hidden');$('app').classList.remove('hidden');home()},450)}
-function relock(){unlocked=false;$('app').classList.add('hidden');$('lock').classList.remove('hidden');$('say').textContent='Touchez le micro et dites le mot de passe';$('kb').classList.add('hidden');$('kbi').value=''}
+function relock(){unlocked=false;$('app').classList.add('hidden');$('lock').classList.remove('hidden');$('say').textContent='Touchez le micro et parlez';$('kb').classList.add('hidden');$('kbi').value=''}
 function wrong(text){const s=$('say');s.textContent=text||'Mot de passe incorrect';s.classList.add('bad');const l=$('lock');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}
 $('kb').addEventListener('submit',e=>{e.preventDefault();if(matches($('kbi').value))unlock();else{wrong();$('kbi').select()}});
 
@@ -186,46 +195,59 @@ longPress($('sbt'),()=>{if(unlocked)relock()});
 
 /* ----- reconnaissance vocale de Safari (page hébergée hors de Claude) ----- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,heard='',err=false;
+let rec=null,listening=false,heard='';
 const micBtn=$('mic');
 function setListening(on){listening=on;micBtn.classList.toggle('on',on);micBtn.setAttribute('aria-label',on?'Arrêter l’écoute':'Dire le mot de passe')}
-function stopMic(){if(rec){try{rec.abort()}catch(e){}}stopVAD()}
-function noWay(t){$('nomic').textContent=t||'Micro indisponible sur cet appareil : un enquêteur saisit le mot.';$('nomic').classList.remove('hidden');$('kb').classList.remove('hidden')}
-const DEBUG=location.hash==='#debug';
-const log=t=>{if(!DEBUG)return;const d=$('dbg');d.classList.remove('hidden');d.textContent+=new Date().toLocaleTimeString()+' '+t+'\n';d.scrollTop=d.scrollHeight};
-if(DEBUG)log(`SpeechRecognition : ${SR?'présent':'ABSENT'} · ${navigator.userAgent.match(/(iPhone OS [\d_]+|Version\/[\d.]+|CriOS|FxiOS|EdgiOS)/g)||navigator.userAgent}`);
+function stopMic(){dropSR();stopVAD()}
+function noWay(t){$('nomic').textContent=t||'Micro indisponible : appelez un enquêteur.';$('nomic').classList.remove('hidden');$('say').textContent='Touchez le micro et parlez'}
+let DEBUG=location.hash==='#debug';
+const LOG=[];
+const showLog=()=>{const d=$('dbg');d.classList.toggle('hidden',!DEBUG);d.textContent=LOG.join('\n');d.scrollTop=d.scrollHeight};
+const log=t=>{LOG.push(new Date().toLocaleTimeString()+' '+t);if(LOG.length>200)LOG.shift();if(DEBUG)showLog()};
+log(`SpeechRecognition : ${SR?'présent':'ABSENT'} · ${navigator.userAgent.match(/(iPhone OS [\d_]+|Version\/[\d.]+|CriOS|FxiOS|EdgiOS)/g)||navigator.userAgent}`);
 /* deux modes : reconnaissance vocale de Safari ('sr'), sinon écoute de secours par le rythme de la voix ('vad') */
-let mode=SR?'sr':'vad',swd=null,rwd=null,actx=null,stream=null,vadRAF=null,gotResult=false;
+let mode=SR?'sr':'vad',srFail=0,endSR=null,swd=null,rwd=null,ewd=null,run=0,actx=null,stream=null,vadRAF=null;
 const AC=window.AudioContext||window.webkitAudioContext;
 const syl=w=>{const m=norm(w).match(/[aeiouy]+/g);return m?m.length:1};
-function toVAD(why){log('bascule écoute de secours : '+why);clearTimeout(swd);clearTimeout(rwd);if(rec){rec.onend=null;rec.onerror=null;try{rec.abort()}catch(e){}}mode='vad';startVAD()}
+function dropSR(){clearTimeout(swd);clearTimeout(rwd);clearTimeout(ewd);endSR=null;const r=rec;rec=null;if(r){r.onstart=r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}}}
+/* blocage passager : la reconnaissance est retentée au prochain appui ; refus net ou deux échecs de suite : écoute de secours jusqu'au rechargement */
+function toVAD(why,hard){log('bascule écoute de secours : '+why);dropSR();if(hard||++srFail>=2)mode='vad';startVAD()}
 function startSR(){
- if(rec){try{rec.abort()}catch(e){}}
- heard='';err=false;gotResult=false;
- rec=new SR();rec.lang='fr-FR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=5;
- rec.onstart=()=>{clearTimeout(swd);log('onstart');setListening(true);$('say').textContent='J’écoute…';rwd=setTimeout(()=>{if(!gotResult&&!unlocked)toVAD('aucun résultat en 6 s')},6000)};
- rec.onaudiostart=()=>log('onaudiostart');rec.onspeechstart=()=>log('onspeechstart');
- rec.onresult=e=>{gotResult=true;clearTimeout(rwd);let txt='';for(let i=0;i<e.results.length;i++){const r=e.results[i];for(let k=0;k<r.length;k++){log('entendu : '+r[k].transcript);if(matches(r[k].transcript)){unlock();return}}txt+=r[0].transcript}heard=txt;if(!unlocked&&txt.trim())$('say').textContent=txt.trim()};
- rec.onerror=e=>{clearTimeout(swd);clearTimeout(rwd);err=true;log('onerror : '+e.error);const c=e.error;
-  if(c==='no-speech'){setListening(false);$('say').textContent='Je n’ai rien entendu. Touchez le micro.';return}
-  if(c==='aborted')return;
-  toVAD(c)};
- rec.onend=()=>{clearTimeout(swd);clearTimeout(rwd);log('onend');if(mode!=='sr')return;setListening(false);if(unlocked||err)return;if(heard.trim())wrong(`« ${heard.trim()} » : mot de passe incorrect`);else $('say').textContent='Je n’ai rien entendu. Touchez le micro.'};
- try{rec.start();log('start() appelé')}catch(e){toVAD('start() a échoué');return}
- swd=setTimeout(()=>{if(!listening&&!unlocked)toVAD('pas de démarrage en 1,5 s')},1500);
+ dropSR();heard='';let got=false;
+ const r=rec=new SR();r.lang='fr-FR';r.interimResults=true;r.continuous=false;r.maxAlternatives=5;
+ const noStart=ms=>{clearTimeout(swd);swd=setTimeout(()=>{if(rec===r&&!listening&&!unlocked)toVAD(`pas de démarrage en ${ms/1000} s`)},ms)};
+ const finish=()=>{if(rec!==r)return;dropSR();setListening(false);if(unlocked)return;if(heard.trim())wrong(`« ${heard.trim()} » : mot de passe incorrect`);else $('say').textContent='Je n’ai rien entendu. Touchez le micro.'};
+ endSR=()=>{try{r.stop()}catch(e){}clearTimeout(ewd);ewd=setTimeout(finish,1000)};
+ r.onstart=()=>{clearTimeout(swd);log('onstart');setListening(true);$('say').textContent='J’écoute…';rwd=setTimeout(()=>{if(rec===r&&!got&&!unlocked)toVAD('aucun résultat en 6 s')},6000)};
+ r.onaudiostart=()=>log('onaudiostart');r.onspeechstart=()=>log('onspeechstart');
+ r.onresult=e=>{got=true;srFail=0;clearTimeout(rwd);let txt='';for(let i=0;i<e.results.length;i++){const x=e.results[i];for(let k=0;k<x.length;k++){log('entendu : '+x[k].transcript);if(matches(x[k].transcript)){unlock();return}}txt+=x[0].transcript}
+  if(matches(txt)){unlock();return}
+  heard=txt;if(txt.trim())$('say').textContent=txt.trim();
+  clearTimeout(ewd);ewd=setTimeout(()=>{log('fin forcée');finish()},2500)};
+ r.onerror=e=>{log('onerror : '+e.error);if(e.error==='no-speech'||e.error==='aborted'){finish();return}toVAD(e.error,e.error!=='network')};
+ r.onend=()=>{log('onend');finish()};
+ try{r.start();log('start() appelé')}catch(e){toVAD('start() a échoué',true);return}
+ noStart(1500);
+ /* première utilisation : laisser le temps d'accepter les demandes d'autorisation */
+ try{navigator.permissions.query({name:'microphone'}).then(p=>{log('autorisation micro : '+p.state);if(p.state==='prompt'&&rec===r&&!listening)noStart(15000)},()=>{})}catch(e){}
 }
-function stopVAD(){cancelAnimationFrame(vadRAF);vadRAF=null;setListening(false);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function stopVAD(){run++;cancelAnimationFrame(vadRAF);vadRAF=null;setListening(false);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 function judge(dur,peaks){const target=syl(String(T.mot||'').split('/')[0]);log(`durée ${Math.round(dur)} ms · syllabes ${peaks} · attendu ${target}`);
  if(dur>=300&&dur<=3000&&peaks>=1&&Math.abs(peaks-target)<=1)unlock();else wrong('Mot de passe incorrect')}
 async function startVAD(){
- $('say').classList.remove('bad');$('say').textContent='J’écoute…';setListening(true);
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setListening(false);noWay('Micro indisponible ici : ouvrez la page directement dans Safari.');return}
- try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){log('getUserMedia : '+e.name);setListening(false);noWay('Micro refusé. Réglages > Safari > Micro : Autoriser, puis rechargez.');return}
- try{if(!actx)actx=new AC();await actx.resume()}catch(e){}
- const an=actx.createAnalyser();an.fftSize=1024;actx.createMediaStreamSource(stream).connect(an);const buf=new Float32Array(an.fftSize);
- const t0=performance.now();let floor=0,n=0,env=0,speaking=false,sStart=0,lastLoud=0,peaks=0,rising=false,peakVal=0,minSince=1,lastPeak=0;
- const step=()=>{an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length),now=performance.now();env=env*.6+rms*.4;
+ stopVAD();const my=run;$('say').classList.remove('bad');$('say').textContent='Un instant…';setListening(true);
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setListening(false);noWay('Micro indisponible ici : ouvrez la page dans Safari.');return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){log('getUserMedia : '+e.name);if(my!==run)return;setListening(false);noWay('Micro refusé. Réglages > Safari > Micro : Autoriser, puis rechargez.');return}
+ if(my!==run){st.getTracks().forEach(t=>t.stop());return}
+ stream=st;let an;
+ try{if(!actx)actx=new AC();await Promise.race([actx.resume(),new Promise(ok=>setTimeout(ok,1000))]);log('audio : '+actx.state);
+  if(my!==run)return;
+  an=actx.createAnalyser();an.fftSize=1024;actx.createMediaStreamSource(st).connect(an)}catch(e){log('audio : '+e.name);if(my!==run)return;stopVAD();noWay();return}
+ const buf=new Float32Array(an.fftSize);
+ const t0=performance.now();let ready=false,floor=0,n=0,env=0,speaking=false,sStart=0,lastLoud=0,peaks=0,rising=false,peakVal=0,minSince=1,lastPeak=0;
+ const step=()=>{if(my!==run)return;an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length),now=performance.now();env=env*.6+rms*.4;
   if(now-t0<350){floor+=env;n++;vadRAF=requestAnimationFrame(step);return}
+  if(!ready){ready=true;$('say').textContent='J’écoute…'}
   const thr=Math.max(3*floor/Math.max(n,1),0.012);
   if(env>thr){if(!speaking){speaking=true;sStart=now;peaks=0;rising=true;peakVal=env;log('voix détectée')}lastLoud=now}
   if(speaking){
@@ -239,13 +261,13 @@ micBtn.addEventListener('click',()=>{
  log('touche micro · mode '+mode);
  if(unlocked)return;
  try{if(AC){if(!actx)actx=new AC();actx.resume()}}catch(e){}
- if(listening){if(mode==='sr'){try{rec.stop()}catch(e){}}else{stopVAD();$('say').textContent='Touchez le micro et dites le mot de passe'}return}
- $('say').classList.remove('bad');$('say').textContent='Activation du micro…';
+ if(listening){if(endSR)endSR();else{stopVAD();$('say').textContent='Touchez le micro et parlez'}return}
+ $('nomic').classList.add('hidden');$('say').classList.remove('bad');$('say').textContent='Activation du micro…';
  if(mode==='sr')startSR();else startVAD();
 });
 applyTwin();boot();
 /* secours : l'adresse se terminant par #ouvert ouvre le téléphone */
-const fromHash=()=>{if(location.hash==='#ouvert')unlock()};
+const fromHash=()=>{if(location.hash==='#ouvert')unlock();DEBUG=location.hash==='#debug';showLog()};
 window.addEventListener('hashchange',fromHash);fromHash();
 }
 </script>
