@@ -1,5 +1,5 @@
 {
- "at": 1797348986361,
+ "at": 1797349519287,
  "date": "jeudi 17 décembre",
  "enigme": "DORMATTER",
  "fond": "",
@@ -54,6 +54,11 @@
   {
    "legende": "Promenade du chien sur le port",
    "source": "patrick-chien.jpg",
+   "visible": true
+  },
+  {
+   "legende": "Remise du ballon dédicacé",
+   "source": "patrick-ballon.jpg",
    "visible": true
   },
   {
