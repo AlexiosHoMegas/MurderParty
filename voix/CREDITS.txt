@@ -1,4 +1,5 @@
-Messages du jeu générés par synthèse vocale (Piper), sans imiter de vraies personnes.
-- aude.mp3 : voix « siwis », jeu de données SIWIS French Speech Synthesis Database, CC BY 4.0
-- fabrice.mp3 : voix « upmc » (pierre), jeu de données upmc-pierre-data, CC BY-SA 4.0
-- olivier.mp3 : voix « tom », French-tts-model-piper (Tjiho)
+Messages du jeu générés par synthèse vocale (Chatterbox Multilingual, Resemble AI, licence MIT).
+Voix de référence libres (CC0), dépôt kyutai/tts-voices : elles n'imitent pas les vrais collègues.
+- olivier.mp3 : voice-donations/SSA150803
+- fabrice.mp3 : unmute-prod-website/fabieng
+- aude.mp3 : unmute-prod-website/developpeuse-3
