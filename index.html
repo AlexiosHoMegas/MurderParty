@@ -59,6 +59,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lock{overflow-y:auto}
 .lock>*{flex-shrink:0}
 .spacer{min-height:10px}
+.mrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%}.mrow .mic{grid-column:2}
+.kbt{grid-column:3;justify-self:start;margin-left:18px;width:50px;height:50px;border-radius:50%;border:0;background:rgba(5,8,15,.72);color:#fff;display:grid;place-items:center}
+.kbt[aria-expanded=true]{background:#fff;color:var(--navy)}
 #clock,#sbt{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #sbt{padding:14px 26px;margin:-14px -26px}
 @media(max-height:760px){
@@ -76,10 +79,10 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="notifs" style="width:100%;margin-top:26px"></div>
   <div class="spacer"></div>
   <div class="hint">Mot de passe vocal.<br>Indice : « <span id="hintt">Sésame, ouvre-toi</span> »</div>
-  <button class="mic" id="mic" aria-label="Dire le mot de passe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <div class="say" id="say" aria-live="polite">Touchez le micro et parlez</div>
-  <form class="kb hidden" id="kb"><input id="kbi" autocomplete="off" autocapitalize="characters" aria-label="Mot de passe"><button>OK</button></form>
-  <div class="foot hidden" id="nomic">Micro indisponible : appelez un enquêteur.</div>
+  <div class="mrow"><button class="mic" id="mic" aria-label="Dire le mot de passe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="kbt" id="kbt" aria-label="Écrire le mot de passe" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button></div>
+  <div class="say" id="say" aria-live="polite">Dites le mot, ou écrivez-le</div>
+  <form class="kb hidden" id="kb"><input id="kbi" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" placeholder="Mot de passe" aria-label="Mot de passe"><button>OK</button></form>
+  <div class="foot hidden" id="nomic">Micro indisponible : écrivez le mot avec la touche clavier.</div>
 </section>
 
 <style>
@@ -111,6 +114,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .grid svg,.big svg{width:100%;height:100%;display:block}
 .big{border-radius:10px;overflow:hidden;background:#000}
 .cap{color:var(--mute);font-size:14px;margin:10px 2px}
+.top h1{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.icon .off{opacity:.45}
+.dots{display:flex;gap:8px;justify-content:center;margin:8px 0}.dots i{width:34px;height:8px;border-radius:4px;background:rgba(255,255,255,.2)}.dots i.on{background:var(--ok)}
+.jr{margin:0 0 14px;text-align:center;color:var(--mute);font-size:14px}.jq{margin:0 0 16px;font-size:21px;line-height:1.3;text-wrap:balance}
+.jo{display:block;width:100%;min-height:54px;margin-bottom:10px;padding:10px 16px;border:1.5px solid rgba(255,255,255,.22);border-radius:14px;background:var(--card);text-align:left;font-size:17px;line-height:1.3}
+.jo.good{background:#1c7a48;border-color:var(--ok)}.jo.badq{background:#96202f;border-color:#ff8a96}
+.jf{min-height:26px;margin:6px 0;text-align:center;font-size:18px;font-weight:600}
+.jx{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;font-size:17px}.jx p{margin:0;max-width:30ch}.jt{font-size:28px;font-weight:700}
+.jb{margin-top:16px;min-height:50px;padding:0 30px;border:0;border-radius:25px;background:var(--red);color:#fff;font-weight:700}
+.gbox{flex:1;min-height:0;position:relative;overflow:hidden}.gbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gsc{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:2px 16px;border-radius:20px;background:rgba(5,8,15,.78);white-space:nowrap;font-size:26px;font-weight:700;pointer-events:none;font-variant-numeric:tabular-nums}
+.gmsg{position:absolute;left:24px;right:24px;bottom:22%;padding:12px 16px;border-radius:14px;background:rgba(5,8,15,.82);text-align:center;font-size:17px;pointer-events:none}
+.mandat{position:relative;background:#f7f1e1;color:#241c10;border-radius:6px;padding:24px 22px 84px;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.45)}.mandat h2{margin:4px 0 14px;font-size:25px;line-height:1.15}.mandat p{margin:0 0 10px}.mandat ul{margin:0 0 14px;padding-left:22px;font-weight:600}.mandat small{color:#6b5d3f;font-size:14px}
+.tampon{position:absolute;right:20px;bottom:22px;padding:4px 14px;border:3px solid #b3172b;border-radius:6px;color:#b3172b;font-size:22px;font-weight:800;text-transform:uppercase;transform:rotate(-8deg)}
 </style>
 <pre id="dbg" class="hidden" style="position:absolute;left:8px;right:8px;bottom:236px;z-index:9;max-height:30%;overflow:auto;pointer-events:none;margin:0;padding:8px;background:rgba(0,0,0,.85);color:#9f9;font:12px/1.35 monospace;border-radius:8px;white-space:pre-wrap"></pre>
 <section class="app hidden" id="app" aria-label="Téléphone déverrouillé"></section>
@@ -151,13 +168,16 @@ function stripes(on){document.querySelectorAll('.stripe,.stripe2').forEach(e=>e.
 function setFond(){const f=String(T.fond||''),ph=$('phone');if(!FILE.test(f)){ph.style.backgroundImage='';stripes(true);return}
  const img=new Image();img.onload=()=>{ph.style.backgroundImage=`linear-gradient(rgba(5,10,30,.15),rgba(5,10,30,.35)),url("${f}")`;ph.style.backgroundSize='cover';ph.style.backgroundPosition='center';stripes(false)};img.onerror=()=>{ph.style.backgroundImage='';stripes(true)};img.src=f}
 function photoHTML(p){const s=String(p.source||'');if(s.startsWith('dessin:')&&DRAW[s.slice(7)])return DRAW[s.slice(7)];if(FILE.test(s))return`<img src="${esc(s)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`;return''}
-const ICON={msg:'<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6L4.5 21l4.3-2.3c1 .2 2.1.3 3.2.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>'};
+const ICON={cad:'<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',fla:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><ellipse cx="10" cy="12" rx="5.5" ry="3.6" fill="#fff"/><path d="M15 11c4 0 0-6 3.500-7M18.500 4l2 2.500M10 15.500V22M10 18.500l-3-1"/></svg>',msg:'<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6L4.5 21l4.3-2.3c1 .2 2.1.3 3.2.3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>'};
 function home(){$('app').innerHTML=`<div class="home">
  <button class="icon" data-go="msgs"><span style="background:#2fbf71">${ICON.msg}</span>Messages</button>
  <button class="icon" data-go="notes"><span style="background:#f2c230;color:#3a2a00">✎</span>Notes</button>
  <button class="icon" data-go="photos"><span style="background:linear-gradient(135deg,#ff7a59,#7a5cff)">◐</span>Photos</button>
+ <button class="icon" data-go="quiz"><span style="background:#2f7cf6">?</span>Quiz</button>
+ <button class="icon" data-go="flamant"><span class="${P.quiz?'':'off'}" style="background:#ff86ab">${P.quiz?ICON.fla:ICON.cad}</span>Flamant</button>
+ ${P.mandat?'<button class="icon" data-go="mandat"><span style="background:#f7f1e1;color:#b3172b">§</span>Mandat</button>':''}
  </div><div class="dock"></div>`}
-function bar(title,back){return`<div class="top"><button data-go="${back}">‹ Retour</button><h1>${esc(title)}</h1></div>`}
+function bar(title,back,mj){return`<div class="top"><button data-go="${back}">‹ Retour</button><h1${mj?` data-mj="${mj}"`:''}>${esc(title)}</h1></div>`}
 const col=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#2a3a63';
 function msgs(){$('app').innerHTML=bar('Messages','home')+`<div class="scr">${T.threads.map((t,i)=>{const ms=(t.msgs||[]).filter(m=>m.de!=='jour');const last=ms[ms.length-1]||{texte:'',heure:''};return`<button class="th" data-th="${i}"><span class="ava" style="background:${col(t.couleur)}">${esc(String(t.nom||'?')[0]||'?')}</span><span class="tx"><b>${esc(t.nom||'')}</b><span class="pv">${esc(last.texte||'')}</span></span><small>${esc(last.heure||'')}</small></button>`}).join('')}</div>`}
 function thread(i){const t=T.threads[i];if(!t)return msgs();$('app').innerHTML=bar(t.nom||'','msgs')+`<div class="scr">${(t.msgs||[]).map(m=>m.de==='jour'?`<div class="when">${esc(m.texte||'')}</div>`:`<div class="bub ${m.de==='moi'?'me':'they'}">${esc(m.texte||'')}</div>${m.statut?`<div class="st">${esc(m.statut)} · ${esc(m.heure||'')}</div>`:''}`).join('')}</div>`}
@@ -165,8 +185,108 @@ function notes(){$('app').innerHTML=bar('Notes','home')+`<div class="scr">${T.no
 const vis=()=>T.photos.map((p,i)=>({...p,i})).filter(p=>p.visible!==false);
 function photos(){$('app').innerHTML=bar('Photos','home')+`<div class="scr"><div class="grid">${vis().map(p=>`<button data-ph="${p.i}" aria-label="${esc(p.legende||'Photo')}">${photoHTML(p)}</button>`).join('')}</div></div>`}
 function photo(i){const p=T.photos[i];if(!p)return photos();$('app').innerHTML=bar('Photo','photos')+`<div class="scr"><div class="big">${photoHTML(p)}</div><p class="cap">${esc(p.legende||'')}</p></div>`}
-const VIEWS={home,msgs,notes,photos};
-$('app').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),th=e.target.closest('[data-th]'),ph=e.target.closest('[data-ph]');
+/* ----- quiz, flamant, mandat ----- */
+/* première réponse = la bonne ; l'ordre est mélangé à l'affichage */
+const QUIZ=[
+["Entre Noël et le jour de l’An, que se souhaite-t-on à Marseille ?",["Bon bout d’an !","Bon boudin !","Bon bout de gras !","Bonne bouillabaisse !"]],
+["Quel risque prend-on avec un figatelli mal cuit ?",["L’hépatite E","Le scorbut","Un accent corse irréversible","Une amende du PSG"]],
+["Où pousse la panisse ?",["Nulle part : c’est de la farine de pois chiches","Dans les calanques, côté ombre","Sur le panissier commun","Sous les gradins du Vélodrome"]],
+["À l’Estaque, un chichi frégi, c’est…",["Un long beignet sucré","Un supporter vexé","Un petit coquillage","Une façon de faire des manières"]],
+["En 1780, qu’est-ce qui a vraiment bouché le port de Marseille ?",["Un navire nommé Sartine","Une sardine, évidemment","Un ferry corse en grève","Un banc de poulpes"]],
+["Combien d’arrondissements compte Marseille ?",["16","13","20","2, le Vélodrome et le reste"]],
+["À quoi est parfumée la navette marseillaise, celle qui se mange ?",["À la fleur d’oranger","À l’anis","Au gasoil du ferry","À la lavande"]],
+["Quel pourcentage est gravé sur le vrai savon de Marseille ?",["72 %","45 %, comme le pastis","51 %","100 %, par modestie"]],
+["Qui a fondé Marseille, vers 600 avant J.-C. ?",["Des Grecs venus de Phocée","Des Romains en week-end","Des Corses de passage","Des Gaulois du Nord"]],
+["À Marseille, « on craint dégun » veut dire qu’on ne craint…",["Personne","Le mistral","Les Parisiens","La belle-mère"]],
+["Dans le métro, vous êtes « esquiché ». Donc vous êtes…",["Serré comme une sardine","En retard","Sans ticket","Très élégant"]],
+["Quel prisonnier de roman s’évade du château d’If ?",["Edmond Dantès","Jean Valjean","Arsène Lupin","Le Masque de fer"]],
+["Quelle est la devise de l’OM ?",["Droit au but","Droit au bar","Fluctuat nec mergitur","Tout droit, puis à gauche"]],
+["Qui marque le but de l’OM en finale de la Ligue des champions 1993 ?",["Basile Boli","Jean-Pierre Papin","Didier Deschamps","Chris Waddle"]],
+["À la pétanque, à quelle distance doit-on lancer le cochonnet ?",["Entre 6 et 10 mètres","Entre 2 et 4 mètres","Entre 12 et 15 mètres","Jusqu’au comptoir"]],
+["En quelle année le Paris Saint-Germain est-il fondé ?",["1970","1899","1945","2011"]],
+["Dans quelle ville l’OM, puis le PSG, ont-ils gagné leur première Ligue des champions ?",["Munich","Lisbonne","Istanbul","Gignac-la-Nerthe"]],
+["Mars 2017 : après son 4-0 à l’aller, le PSG perd à Barcelone…",["6-1","5-0","4-0","Seulement ses clés"]],
+["Quel couturier a dessiné le maillot du PSG à bande rouge ?",["Daniel Hechter","Jean Paul Gaultier","Pierre Cardin","Yves Saint Laurent"]],
+["Dans quel arrondissement se trouve le Parc des Princes ?",["Le 16e","Le 13e","Le 15e","Le 8e"]],
+["Quel est le point culminant de la Corse ?",["Le Monte Cinto","Le Monte Rotondo","Le Monte d’Oro","La pile de figatelli chez Fabrice"]],
+["Qu’est-ce qui donne son goût au figatelli ?",["Le foie de porc","Le foie de veau","La châtaigne","Le regret"]],
+["Le brocciu, c’est…",["Un fromage frais corse","Un vent du nord","Un berger célèbre","Une insulte polie"]],
+["Quelle distance fait le GR 20, à peu près ?",["180 km","20 km, d’où son nom","90 km","450 km"]],
+["Sur le drapeau corse, où se trouve le bandeau ?",["Sur le front","Sur les yeux","Autour du cou","Au lavage"]],
+["À quoi est brassée la bière corse Pietra ?",["À la châtaigne","Au myrte","Au figatelli","Au miel du maquis"]],
+["Chez JB, la dernière version du budget, promis, c’est la…",["v28","v2","v3 finale","v100"]]
+];
+const TRICOT=[
+["Dernière question. Combien d’aiguilles faut-il pour tricoter une écharpe toute simple ?",["Deux","Une","Quatre","Aucune, on demande à sa grand-mère"]],
+["Dernière question. Au tricot, une maille à l’endroit, une maille à…",["L’envers","L’ail","L’étroit","Marseille"]],
+["Dernière question. Dans quoi une aiguille est-elle réputée introuvable ?",["Une botte de foin","Une bouillabaisse","Un sac de sport","Le budget de JB"]]
+];
+const SERIE=5,BUT=15,CLE='tel-jeu';
+let P={quiz:false,mandat:false},qz=null,G=null,defaites=0,deck=[],deckT=[];
+try{P={...P,...JSON.parse(localStorage.getItem(CLE)||'{}')}}catch(e){}
+const saveP=()=>{try{localStorage.setItem(CLE,JSON.stringify(P))}catch(e){}};
+function resetJeu(){stopGame();P={quiz:false,mandat:false};qz=null;defaites=0;deck=[];deckT=[];try{localStorage.removeItem(CLE)}catch(e){}}
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function nextQ(){const last=qz.ok===SERIE-1;if(last){if(!deckT.length)deckT=mix(TRICOT);qz.q=deckT.pop()}else{if(!deck.length)deck=mix(QUIZ);qz.q=deck.pop()}qz.opts=mix(qz.q[1]);qz.wait=false}
+function quiz(){if(P.quiz){$('app').innerHTML=bar('Quiz','home')+`<div class="scr jx"><p class="jt">Cinq sur cinq.</p><p>Le jeu du flamant est débloqué.</p><button class="jb" data-go="flamant">Jouer</button></div>`;return}
+ qz={ok:0};nextQ();showQ()}
+function showQ(){$('app').innerHTML=bar('Quiz','home','quiz')+`<div class="scr"><div class="dots" aria-label="${qz.ok} bonnes réponses sur ${SERIE}">${Array.from({length:SERIE},(_,i)=>`<i class="${i<qz.ok?'on':''}"></i>`).join('')}</div><p class="jr">${SERIE} bonnes réponses d’affilée. Une erreur, et on repart de zéro.</p><h2 class="jq">${esc(qz.q[0])}</h2>${qz.opts.map((o,i)=>`<button class="jo" data-q="${i}">${esc(o)}</button>`).join('')}<p class="jf" id="jf" aria-live="polite"></p></div>`}
+function answer(i,b){if(!qz||qz.wait)return;const me=qz;me.wait=true;const ok=me.opts[i]===me.q[1][0];b.classList.add(ok?'good':'badq');
+ if(ok){me.ok++;$('jf').textContent=me.ok===SERIE?'Gagné !':'Exact.';setTimeout(()=>{if(qz!==me||!$('jf'))return;if(me.ok===SERIE){P.quiz=true;saveP();quiz()}else{nextQ();showQ()}},800)}
+ else{$('jf').textContent=me.ok?`Raté. Série perdue à ${me.ok} sur ${SERIE}.`:'Raté.';setTimeout(()=>{if(qz!==me||!$('jf'))return;me.ok=0;nextQ();showQ()},1800)}}
+function stopGame(){if(G){cancelAnimationFrame(G.raf);G=null}}
+const demi=d=>d<=0?0:Math.min(25,5+d*.55);
+function sapin(c,x,y,h,dir){c.save();c.translate(x,y);c.scale(1,dir);const n=Math.max(1,Math.ceil(h/24));
+ for(let k=n;k>=1;k--){const b=Math.min(h,k*24),a=Math.max(0,b-38),w=demi(b)+5;c.beginPath();c.moveTo(0,a);c.lineTo(w,b);c.quadraticCurveTo(0,b+7,-w,b);c.closePath();c.fillStyle='#fff';c.fill();
+  c.beginPath();c.moveTo(0,a);c.lineTo(w,b);c.quadraticCurveTo(w*.5,b+4,w*.15,b+4);c.closePath();c.fillStyle='#d5e0f0';c.fill();
+  c.strokeStyle='#b9c8de';c.lineWidth=1;c.beginPath();c.moveTo(-w,b);c.quadraticCurveTo(0,b+7,w,b);c.stroke();
+  if(k>1){c.fillStyle=['#e3263b','#f2c230','#7fb0ff'][k%3];c.beginPath();c.arc((k%2?-1:1)*w*.45,b-5,3.2,0,7);c.fill()}}
+ c.fillStyle='#f2c230';c.beginPath();for(let i=0;i<10;i++){const r=i%2?3:7,t=-Math.PI/2+i*Math.PI/5;c.lineTo(Math.cos(t)*r,Math.sin(t)*r)}c.fill();c.restore()}
+function flam(c,x,y,v,t){c.save();c.translate(x,y);c.rotate(Math.max(-.35,Math.min(.6,v/900)));c.lineCap='round';c.lineJoin='round';
+ c.strokeStyle='#e0567f';c.lineWidth=2;c.beginPath();c.moveTo(-8,6);c.lineTo(-27,13);c.moveTo(-6,8);c.lineTo(-25,18);c.stroke();
+ c.fillStyle='#ff86ab';c.beginPath();c.ellipse(-2,2,15,10,0,0,7);c.fill();
+ c.strokeStyle='#ff86ab';c.lineWidth=5;c.beginPath();c.moveTo(9,0);c.bezierCurveTo(22,4,8,-16,20,-17);c.stroke();
+ c.beginPath();c.arc(21,-17,5,0,7);c.fill();c.fillStyle='#fff3e8';c.beginPath();c.moveTo(24,-20);c.quadraticCurveTo(33,-18,31,-10);c.lineTo(25,-14);c.fill();c.fillStyle='#1a1420';c.beginPath();c.moveTo(31.5,-14);c.lineTo(31,-8.5);c.lineTo(27.5,-12.5);c.fill();c.beginPath();c.arc(22,-18.5,1.2,0,7);c.fill();
+ const w=Math.sin(t*(v<0?26:9))*9;c.fillStyle='#e0567f';c.beginPath();c.moveTo(7,-1);c.quadraticCurveTo(-4,-12-w,-19,-5-w);c.quadraticCurveTo(-8,5,7,-1);c.fill();c.restore()}
+function flamant(){stopGame();
+ if(!P.quiz){$('app').innerHTML=bar('Flamant','home')+`<div class="scr jx"><p class="jt">Verrouillé</p><p>Réussissez d’abord le quiz : ${SERIE} bonnes réponses d’affilée.</p><button class="jb" data-go="quiz">Ouvrir le quiz</button></div>`;return}
+ $('app').innerHTML=bar('Flamant','home','flamant')+`<div class="gbox"><canvas id="gc" aria-label="Jeu du flamant"></canvas><div class="gsc" id="gsc">0 / ${BUT}</div><div class="gmsg" id="gmsg"></div></div>`;
+ const cv=$('gc'),box=cv.parentElement,W=360,H=Math.max(300,Math.round(W*box.clientHeight/box.clientWidth)),k=Math.min(3,window.devicePixelRatio||1)*box.clientWidth/W;
+ cv.width=Math.round(W*k);cv.height=Math.round(H*k);const c=cv.getContext('2d');c.scale(k,k);const SOL=H-40,X=96;
+ const ciel=c.createLinearGradient(0,0,0,SOL);ciel.addColorStop(0,'#16234f');ciel.addColorStop(.55,'#4c3f86');ciel.addColorStop(1,'#e58a74');
+ const et=Array.from({length:26},(_,i)=>[(i*97)%W,(i*53)%(H*.4),i%3?1:1.6]);
+ const g=G={raf:0,st:'pret',y:H*.42,v:0,t:0,sc:0,arbres:[],fin:0,H,SOL,X};if(DEBUG)window.jeu=g;
+ const msg=t=>{const m=$('gmsg');if(m){m.textContent=t;m.classList.toggle('hidden',!t)}};
+ const score=()=>{const s=$('gsc');if(s)s.textContent=`${g.sc} / ${BUT}`};
+ const vit=()=>122+g.sc*4.6,trou=n=>Math.max(138,178-n*2.6)+Math.min(63,Math.floor(defaites/3)*9);
+ const raz=()=>{g.y=H*.42;g.v=0;g.sc=0;g.arbres=[];g.nb=0;g.c=SOL*.48;score()};
+ const pousse=()=>{const L=g.arbres[g.arbres.length-1];if(g.nb>=BUT||(L&&L.x>W+40-205))return;const e=trou(g.nb),m=48+e/2;g.c=Math.max(m,Math.min(SOL-m,g.c+(Math.random()*2-1)*110));g.arbres.push({x:L?L.x+205:W+60,h:g.c-e/2,b:g.c+e/2,ok:false});g.nb++};
+ const touche=a=>{const dx=Math.abs(a.x-X);for(const o of[-11,0,11]){const r=o?5:11,p=g.y+o;if(p>a.b&&dx<demi(p-a.b)+r)return true;if(p<a.h&&dx<demi(a.h-p)+r)return true}return false};
+ const perdu=()=>{g.st='perdu';g.fin=performance.now();defaites++;log(`flamant : perdu à ${g.sc}`);msg(`Perdu à ${g.sc}. Touchez pour rejouer.`)};
+ const pas=dt=>{g.t+=dt;if(g.st!=='vol')return;g.v+=1250*dt;g.y+=g.v*dt;if(g.y<12){g.y=12;g.v=Math.max(0,g.v)}
+  const s=vit()*dt;for(const a of g.arbres){a.x-=s;if(!a.ok&&a.x<X-26){a.ok=true;g.sc++;score()}}
+  g.arbres=g.arbres.filter(a=>a.x>-50);pousse();
+  if(g.sc>=BUT){P.mandat=true;saveP();log('flamant : gagné');g.st='gagne';return}
+  if(g.y>SOL-11||g.arbres.some(touche))perdu()};
+ const dessin=()=>{c.fillStyle=ciel;c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.75)';for(const[x,y,r]of et){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+  c.fillStyle='#2b2857';c.beginPath();c.moveTo(0,SOL);c.lineTo(0,SOL-60);c.quadraticCurveTo(90,SOL-70,150,SOL-100);c.quadraticCurveTo(230,SOL-130,280,SOL-74);c.lineTo(W,SOL-50);c.lineTo(W,SOL);c.fill();c.fillRect(196,SOL-146,30,34);c.fillRect(220,SOL-174,12,60);
+  for(const a of g.arbres){sapin(c,a.x,a.b,SOL-a.b+6,1);sapin(c,a.x,a.h,a.h+6,-1)}
+  c.fillStyle='#f3f7fd';c.fillRect(0,SOL,W,H-SOL);c.fillStyle='#d5e0f0';c.fillRect(0,SOL,W,3);flam(c,X,g.y,g.st==='pret'?-1:g.v,g.t)};
+ let av=0,acc=0;const boucle=now=>{if(G!==g)return;if(!document.contains(cv)){stopGame();return}const d=av?Math.min(.05,(now-av)/1000):0;av=now;acc+=d;while(acc>=1/120){pas(1/120);acc-=1/120;if(g.st==='gagne')break}
+  if(g.st==='gagne'){stopGame();mandat();return}
+  if(g.st==='pret')g.y=H*.42+Math.sin(g.t*3)*6;dessin();g.raf=requestAnimationFrame(boucle)};
+ const tape=e=>{if(e)e.preventDefault();if(G!==g)return;if(g.st==='perdu'){if(performance.now()-g.fin<600)return;raz();g.st='pret'}if(g.st==='pret'){raz();g.st='vol';msg('')}g.v=-365};
+ cv.addEventListener('pointerdown',tape);g.tape=tape;raz();msg(`Touchez l’écran pour battre des ailes. ${BUT} sapins à passer.`);g.raf=requestAnimationFrame(boucle)}
+function mandat(){stopGame();$('app').innerHTML=bar('Mandat','home')+`<div class="scr"><div class="mandat"><small>Jeudi 17 décembre</small><h2>Mandat de perquisition</h2><p><b>Le mandat de perquisition a été obtenu.</b></p><p>Les portes s’ouvrent :</p><ul><li>Bureau d’Olivier</li><li>Bureau de Fabrice</li><li>Bureau d’Aude</li></ul><p>Montrez cet écran à un enquêteur.</p><span class="tampon">Accordé</span></div></div>`}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.st==='vol'){G.st='pret';const m=$('gmsg');if(m){m.textContent='Pause. Touchez pour recommencer.';m.classList.remove('hidden')}}});
+/* secours MJ : appui long de 2 s sur le titre « Quiz » ou « Flamant » pour passer l'épreuve */
+let mjt=null;$('app').addEventListener('pointerdown',e=>{const h=e.target.closest('h1[data-mj]');if(!h)return;clearTimeout(mjt);mjt=setTimeout(()=>{if(!document.contains(h))return;if(h.dataset.mj==='quiz'){P.quiz=true;saveP();quiz()}else{P.mandat=true;saveP();mandat()}},2000)});
+for(const ev of['pointerup','pointercancel'])$('app').addEventListener(ev,()=>clearTimeout(mjt));
+$('app').addEventListener('contextmenu',e=>{if(e.target.closest('h1,canvas'))e.preventDefault()});
+const VIEWS={home,msgs,notes,photos,quiz,flamant,mandat};
+$('app').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),th=e.target.closest('[data-th]'),ph=e.target.closest('[data-ph]'),jq=e.target.closest('[data-q]');
+ if(jq){answer(Number(jq.dataset.q),jq);return}
+ if(g||th||ph){stopGame();qz=null}
  if(g)VIEWS[g.dataset.go]();else if(th)thread(Number(th.dataset.th));else if(ph)photo(Number(ph.dataset.ph))});
 
 /* sources : lien ?z= (envoyé depuis la page d'enquête), mémoire de l'appareil, content.json du dépôt ; la plus récente gagne */
@@ -185,14 +305,16 @@ async function boot(){const q=new URLSearchParams(location.search),c=[DEF];
 let unlocked=false;
 function unlock(){if(unlocked)return;unlocked=true;stopMic();$('say').textContent='Déverrouillé';$('say').classList.remove('bad');
  setTimeout(()=>{$('lock').classList.add('hidden');$('app').classList.remove('hidden');home()},450)}
-function relock(){unlocked=false;$('app').classList.add('hidden');$('lock').classList.remove('hidden');$('say').textContent='Touchez le micro et parlez';$('kb').classList.add('hidden');$('kbi').value=''}
+function relock(){resetJeu();unlocked=false;$('app').classList.add('hidden');$('lock').classList.remove('hidden');$('say').textContent='Dites le mot, ou écrivez-le';$('kb').classList.add('hidden');$('kbt').setAttribute('aria-expanded','false');$('kbi').value=''}
 function wrong(text){const s=$('say');s.textContent=text||'Mot de passe incorrect';s.classList.add('bad');const l=$('lock');l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}
 $('kb').addEventListener('submit',e=>{e.preventDefault();if(matches($('kbi').value))unlock();else{wrong();$('kbi').select()}});
 
 /* appui long de 2 s sur l'heure : clavier enquêteur (écran verrouillé) ou reverrouillage */
 let lp=null;
 function longPress(el,fn){const go=e=>{lp=setTimeout(fn,2000)},stop=()=>clearTimeout(lp);el.addEventListener('pointerdown',go);for(const ev of['pointerup','pointerleave','pointercancel'])el.addEventListener(ev,stop);el.addEventListener('contextmenu',e=>e.preventDefault())}
-longPress($('clock'),()=>{$('kb').classList.remove('hidden');$('kbi').focus()});
+const showKb=on=>{$('kb').classList.toggle('hidden',!on);$('kbt').setAttribute('aria-expanded',on);if(on){$('kbi').focus();$('kb').scrollIntoView({block:'nearest'})}};
+$('kbt').addEventListener('click',()=>{stopMic();$('say').classList.remove('bad');$('say').textContent='Dites le mot, ou écrivez-le';showKb($('kb').classList.contains('hidden'))});
+longPress($('clock'),()=>showKb(true));
 longPress($('sbt'),()=>{if(unlocked)relock()});
 
 /* ----- reconnaissance vocale de Safari (page hébergée hors de Claude) ----- */
@@ -201,7 +323,7 @@ let rec=null,listening=false,heard='';
 const micBtn=$('mic');
 function setListening(on){listening=on;micBtn.classList.toggle('on',on);micBtn.setAttribute('aria-label',on?'Arrêter l’écoute':'Dire le mot de passe')}
 function stopMic(){dropSR();stopVAD()}
-function noWay(t){$('nomic').textContent=t||'Micro indisponible : appelez un enquêteur.';$('nomic').classList.remove('hidden');$('say').textContent='Touchez le micro et parlez'}
+function noWay(t){$('nomic').textContent=t||'Micro indisponible : écrivez le mot avec la touche clavier.';$('nomic').classList.remove('hidden');$('say').textContent='Dites le mot, ou écrivez-le'}
 let DEBUG=location.hash==='#debug';
 const LOG=[];
 const showLog=()=>{const d=$('dbg');d.classList.toggle('hidden',!DEBUG);d.textContent=LOG.join('\n');d.scrollTop=d.scrollHeight};
@@ -262,7 +384,7 @@ async function startVAD(){
  log('écoute de secours lancée');vadRAF=requestAnimationFrame(step)}
 function resetMic(why){log('remise à zéro du micro : '+why);dropSR();stopVAD();setListening(false);srFail=0;mode=SR?'sr':'vad';
  if(actx){try{actx.close()}catch(e){}actx=null}
- if(!unlocked){$('say').classList.remove('bad');$('say').textContent='Touchez le micro et parlez';$('nomic').classList.add('hidden')}}
+ if(!unlocked){$('say').classList.remove('bad');$('say').textContent='Dites le mot, ou écrivez-le';$('nomic').classList.add('hidden')}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetMic('page cachée');else resetMic('page visible')});
 window.addEventListener('pagehide',()=>resetMic('pagehide'));
 window.addEventListener('pageshow',e=>{if(e.persisted)resetMic('retour depuis le cache')});
@@ -271,7 +393,7 @@ micBtn.addEventListener('click',()=>{
  if(unlocked)return;
  try{if(AC){if(!actx)actx=new AC();actx.resume()}}catch(e){}
  if(listening&&!rec&&vadRAF===null&&!stream){log('écoute fantôme : relance');setListening(false)}
- if(listening){if(endSR)endSR();else{stopVAD();$('say').textContent='Touchez le micro et parlez'}return}
+ if(listening){if(endSR)endSR();else{stopVAD();$('say').textContent='Dites le mot, ou écrivez-le'}return}
  $('nomic').classList.add('hidden');$('say').classList.remove('bad');$('say').textContent='Activation du micro…';
  if(mode==='sr')startSR();else startVAD();
 });
