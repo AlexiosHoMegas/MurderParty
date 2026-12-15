@@ -1,5 +1,5 @@
 {
- "at": 1797348511352,
+ "at": 1797348986361,
  "date": "jeudi 17 décembre",
  "enigme": "DORMATTER",
  "fond": "",
@@ -42,8 +42,23 @@
    "visible": true
   },
   {
+   "legende": "Sortie vélo",
+   "source": "patrick-velo.jpg",
+   "visible": true
+  },
+  {
    "legende": "Réunion de concertation THT",
    "source": "dessin:aude",
+   "visible": true
+  },
+  {
+   "legende": "Promenade du chien sur le port",
+   "source": "patrick-chien.jpg",
+   "visible": true
+  },
+  {
+   "legende": "Coucher de soleil sur la mer",
+   "source": "patrick-mer.jpg",
    "visible": true
   }
  ],
