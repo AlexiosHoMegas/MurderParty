@@ -1,0 +1,4 @@
+Messages du jeu générés par synthèse vocale (Piper), sans imiter de vraies personnes.
+- aude.mp3 : voix « siwis », jeu de données SIWIS French Speech Synthesis Database, CC BY 4.0
+- fabrice.mp3 : voix « upmc » (pierre), jeu de données upmc-pierre-data, CC BY-SA 4.0
+- olivier.mp3 : voix « tom », French-tts-model-piper (Tjiho)
