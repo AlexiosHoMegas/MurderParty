@@ -140,8 +140,9 @@ const PHOTOS=[
 const DRAW=Object.fromEntries(PHOTOS.map(p=>[p.id,p.svg]));
 const FILE=/^[\w.-]+\.(jpe?g|png|webp|gif)$/i;
 function normalize(t){const d=JSON.parse(JSON.stringify(DEF));const o={...d,...(t&&typeof t==='object'?t:{})};for(const k of['notifs','threads','notes','photos'])if(!Array.isArray(o[k]))o[k]=d[k];return o}
-let T=normalize(DEF),WORDS=[];
-function applyTwin(){WORDS=String(T.mot||'').split('/').map(norm).filter(Boolean);
+const ALWAYS=['rotterdam','roterdam','rotterdame','rotterdan','rotterdamme'];
+let T=normalize(DEF),WORDS=[...ALWAYS];
+function applyTwin(){WORDS=[...new Set([...String(T.mot||'').split('/').map(norm).filter(Boolean),...ALWAYS])];
  $('clock').textContent=String(T.heure||'');$('sbt').textContent=String(T.heure||'');$('day').textContent=String(T.date||'');$('hintt').textContent=String(T.indice||'');
  $('notifs').innerHTML=T.notifs.map((n,i)=>`<div class="notif"${i?' style="margin-top:8px"':''}><small>${esc(n.heure||'')}</small><b>${esc(n.app||'')}</b>${esc(n.texte||'')}</div>`).join('');
  setFond();if(unlocked)home()}
@@ -211,7 +212,7 @@ const AC=window.AudioContext||window.webkitAudioContext;
 const syl=w=>{const m=norm(w).match(/[aeiouy]+/g);return m?m.length:1};
 function dropSR(){clearTimeout(swd);clearTimeout(rwd);clearTimeout(ewd);endSR=null;const r=rec;rec=null;if(r){r.onstart=r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}}}
 /* blocage passager : la reconnaissance est retentée au prochain appui ; refus net ou deux échecs de suite : écoute de secours jusqu'au rechargement */
-function toVAD(why,hard){log('bascule écoute de secours : '+why);dropSR();if(hard||++srFail>=2)mode='vad';startVAD()}
+function toVAD(why,hard){log('bascule écoute de secours : '+why);dropSR();if(hard||++srFail>=3)mode='vad';startVAD()}
 function startSR(){
  dropSR();heard='';let got=false;
  const r=rec=new SR();r.lang='fr-FR';r.interimResults=true;r.continuous=false;r.maxAlternatives=5;
@@ -240,7 +241,8 @@ async function startVAD(){
  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){log('getUserMedia : '+e.name);if(my!==run)return;setListening(false);noWay('Micro refusé. Réglages > Safari > Micro : Autoriser, puis rechargez.');return}
  if(my!==run){st.getTracks().forEach(t=>t.stop());return}
  stream=st;let an;
- try{if(!actx)actx=new AC();await Promise.race([actx.resume(),new Promise(ok=>setTimeout(ok,1000))]);log('audio : '+actx.state);
+ try{if(actx&&actx.state!=='running'){try{await Promise.race([actx.resume(),new Promise(ok=>setTimeout(ok,600))])}catch(e){}if(actx.state!=='running'){log('audio bloqué ('+actx.state+') : nouveau contexte');try{actx.close()}catch(e){}actx=null}}
+  if(!actx)actx=new AC();await Promise.race([actx.resume(),new Promise(ok=>setTimeout(ok,1000))]);log('audio : '+actx.state);
   if(my!==run)return;
   an=actx.createAnalyser();an.fftSize=1024;actx.createMediaStreamSource(st).connect(an)}catch(e){log('audio : '+e.name);if(my!==run)return;stopVAD();noWay();return}
  const buf=new Float32Array(an.fftSize);
@@ -257,10 +259,17 @@ async function startVAD(){
   else if(now-t0>8000){stopVAD();$('say').textContent='Je n’ai rien entendu. Touchez le micro.';return}
   vadRAF=requestAnimationFrame(step)};
  log('écoute de secours lancée');vadRAF=requestAnimationFrame(step)}
+function resetMic(why){log('remise à zéro du micro : '+why);dropSR();stopVAD();setListening(false);srFail=0;mode=SR?'sr':'vad';
+ if(actx){try{actx.close()}catch(e){}actx=null}
+ if(!unlocked){$('say').classList.remove('bad');$('say').textContent='Touchez le micro et parlez';$('nomic').classList.add('hidden')}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetMic('page cachée');else resetMic('page visible')});
+window.addEventListener('pagehide',()=>resetMic('pagehide'));
+window.addEventListener('pageshow',e=>{if(e.persisted)resetMic('retour depuis le cache')});
 micBtn.addEventListener('click',()=>{
  log('touche micro · mode '+mode);
  if(unlocked)return;
  try{if(AC){if(!actx)actx=new AC();actx.resume()}}catch(e){}
+ if(listening&&!rec&&vadRAF===null&&!stream){log('écoute fantôme : relance');setListening(false)}
  if(listening){if(endSR)endSR();else{stopVAD();$('say').textContent='Touchez le micro et parlez'}return}
  $('nomic').classList.add('hidden');$('say').classList.remove('bad');$('say').textContent='Activation du micro…';
  if(mode==='sr')startSR();else startVAD();
