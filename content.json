@@ -1,10 +1,10 @@
 {
- "at": 1797349519287,
+ "at": 1797354312617,
  "date": "jeudi 17 décembre",
  "enigme": "DORMATTER",
  "fond": "",
  "heure": "18:15",
- "indice": "ce qui essuie tout",
+ "indice": "Sésame, ouvre-toi",
  "mot": "ROTTERDAM",
  "notes": [
   {
@@ -19,11 +19,6 @@
   }
  ],
  "notifs": [
-  {
-   "app": "Calendrier",
-   "heure": "Ce soir",
-   "texte": "21:00 · Paris – Marseille · Parc des Princes"
-  },
   {
    "app": "Messages · Thierry",
    "heure": "17:49",
