@@ -278,6 +278,17 @@ function flam(c,x,y,v,t){c.save();c.translate(x,y);c.rotate(Math.max(-.35,Math.m
  c.strokeStyle='#ff86ab';c.lineWidth=5;c.beginPath();c.moveTo(9,0);c.bezierCurveTo(22,4,8,-16,20,-17);c.stroke();
  c.beginPath();c.arc(21,-17,5,0,7);c.fill();c.fillStyle='#fff3e8';c.beginPath();c.moveTo(24,-20);c.quadraticCurveTo(33,-18,31,-10);c.lineTo(25,-14);c.fill();c.fillStyle='#1a1420';c.beginPath();c.moveTo(31.5,-14);c.lineTo(31,-8.5);c.lineTo(27.5,-12.5);c.fill();c.beginPath();c.arc(22,-18.5,1.2,0,7);c.fill();
  const w=Math.sin(t*(v<0?26:9))*9;c.fillStyle='#e0567f';c.beginPath();c.moveTo(7,-1);c.quadraticCurveTo(-4,-12-w,-19,-5-w);c.quadraticCurveTo(-8,5,7,-1);c.fill();c.restore()}
+function figatelle(c){c.lineCap='round';c.lineJoin='round';c.strokeStyle='#e9dcc2';c.lineWidth=2;c.beginPath();c.moveTo(-19,-17);c.lineTo(-14,-25);c.lineTo(14,-25);c.lineTo(19,-17);c.stroke();
+ for(const[w,q]of[[17,'#4a120f'],[13,'#7d241c']]){c.strokeStyle=q;c.lineWidth=w;c.beginPath();c.moveTo(-19,-12);c.bezierCurveTo(-21,24,21,24,19,-12);c.stroke()}
+ c.strokeStyle='#b5493a';c.lineWidth=3;c.beginPath();c.moveTo(-22,-8);c.bezierCurveTo(-22,8,-14,15,-5,16);c.stroke();c.fillStyle='#e8b7a4';for(const[x,y]of[[-17,2],[-8,13],[4,14],[14,7],[19,-4]]){c.beginPath();c.arc(x,y,1.3,0,7);c.fill()}}
+function ballon(c){const o=()=>{c.beginPath();c.moveTo(-28,0);c.bezierCurveTo(-27,-10,-14,-17,0,-17);c.bezierCurveTo(14,-17,27,-10,28,0);c.bezierCurveTo(27,10,14,17,0,17);c.bezierCurveTo(-14,17,-27,10,-28,0);c.closePath()};
+ c.save();o();c.fillStyle='#f7f7f2';c.fill();c.clip();c.fillStyle='#16469a';c.fillRect(-30,-24,15,48);c.fillRect(15,-24,15,48);c.fillStyle='#d8232f';c.fillRect(-15,-24,4,48);c.fillRect(11,-24,4,48);
+ c.strokeStyle='rgba(20,30,60,.45)';c.lineWidth=1.2;for(const d of[-7,7]){c.beginPath();c.moveTo(-28,0);c.quadraticCurveTo(0,d*2,28,0);c.stroke()}c.restore();
+ c.strokeStyle='#14213f';c.lineWidth=2.2;o();c.stroke()}
+/* aiguille à tricoter, pointe à l'origine, boule et brin de laine au bout */
+function aiguille(c,x,y,a,t){c.save();c.translate(x,y);c.rotate(a);c.lineCap='round';c.lineJoin='round';c.strokeStyle='#e3263b';c.lineWidth=2.5;c.beginPath();c.moveTo(168,0);for(let i=1;i<=14;i++)c.lineTo(168+i*7,Math.sin(i*.9+t*9)*(2+i*.6));c.stroke();
+ c.fillStyle='#56647c';c.beginPath();c.moveTo(0,0);c.lineTo(20,-4.2);c.lineTo(164,-4.2);c.lineTo(164,4.2);c.lineTo(20,4.2);c.closePath();c.fill();c.fillStyle='#dfe7f2';c.beginPath();c.moveTo(2,0);c.lineTo(20,-3);c.lineTo(164,-3);c.lineTo(164,1);c.lineTo(20,1);c.closePath();c.fill();
+ c.fillStyle='#e3263b';c.beginPath();c.arc(168,0,9,0,7);c.fill();c.fillStyle='#ff9aa6';c.beginPath();c.arc(165,-3,2.6,0,7);c.fill();c.restore()}
 function flamant(){stopGame();
  if(!P.quiz){$('app').innerHTML=bar('Floppy Flamant','home')+`<div class="scr jx"><p class="jt">Verrouillé</p><p>Réussissez d’abord le quiz : ${SERIE} bonnes réponses d’affilée.</p><button class="jb" data-go="quiz">Ouvrir le quiz</button></div>`;return}
  $('app').innerHTML=bar('Floppy Flamant','home','flamant')+`<div class="gbox"><canvas id="gc" aria-label="Jeu du flamant"></canvas><div class="gsc" id="gsc">0 / ${BUT}</div><div class="gmsg" id="gmsg"></div></div>`;
@@ -285,28 +296,45 @@ function flamant(){stopGame();
  cv.width=Math.round(W*k);cv.height=Math.round(H*k);const c=cv.getContext('2d');c.scale(k,k);const SOL=H-40,X=96;
  const ciel=c.createLinearGradient(0,0,0,SOL);ciel.addColorStop(0,'#16234f');ciel.addColorStop(.55,'#4c3f86');ciel.addColorStop(1,'#e58a74');
  const et=Array.from({length:26},(_,i)=>[(i*97)%W,(i*53)%(H*.4),i%3?1:1.6]);
- const g=G={raf:0,st:'pret',y:H*.42,v:0,t:0,sc:0,arbres:[],fin:0,H,SOL,X};if(DEBUG)window.jeu=g;
+ const g=G={raf:0,st:'pret',y:H*.42,v:0,t:0,sc:0,arbres:[],leurres:[],plumes:[],ai:null,d:0,fin:0,H,SOL,X};if(DEBUG)window.jeu=g;
  const msg=t=>{const m=$('gmsg');if(m){m.textContent=t;m.classList.toggle('hidden',!t)}};
  const score=()=>{const s=$('gsc');if(s)s.textContent=`${g.sc} / ${BUT}`};
  /* à partir du 8e sapin, le passage monte et descend ; il s'élargit tous les 5 échecs */
  const vit=()=>140+g.sc*5.5,trou=n=>Math.max(118,156-n*2.6)+Math.min(54,Math.floor(defaites/5)*9),AMP=16,MOB=7;
- const raz=()=>{g.y=H*.42;g.v=0;g.sc=0;g.arbres=[];g.nb=0;g.c=SOL*.48;score()};
+ const raz=()=>{g.leurres=[];g.tl=g.t+2.5;g.ai=null;g.plumes=[];g.y=H*.42;g.v=0;g.sc=0;g.arbres=[];g.nb=0;g.c=SOL*.48;score()};
  const pousse=()=>{const L=g.arbres[g.arbres.length-1];if(g.nb>=BUT||(L&&L.x>W+40-205))return;const e=trou(g.nb),m=48+AMP+e/2;g.c=Math.max(m,Math.min(SOL-m,g.c+(Math.random()*2-1)*125));g.arbres.push({x:L?L.x+205:W+60,c:g.c,e,mob:g.nb>=MOB,ph:Math.random()*6.28,h:g.c-e/2,b:g.c+e/2,ok:false});g.nb++};
  const touche=a=>{const dx=Math.abs(a.x-X);for(const o of[-11,0,11]){const r=o?5:11,p=g.y+o;if(p>a.b&&dx<demi(p-a.b)+r)return true;if(p<a.h&&dx<demi(a.h-p)+r)return true}return false};
  const perdu=()=>{g.st='perdu';g.fin=performance.now();defaites++;log(`flamant : perdu à ${g.sc}`);msg(`Perdu à ${g.sc}. Touchez pour rejouer.`)};
- const pas=dt=>{g.t+=dt;if(g.st!=='vol')return;g.v+=1250*dt;g.y+=g.v*dt;if(g.y<12){g.y=12;g.v=Math.max(0,g.v)}
-  const s=vit()*dt;for(const a of g.arbres){a.x-=s;if(a.mob){const o=AMP*Math.sin(g.t*1.8+a.ph);a.h=a.c+o-a.e/2;a.b=a.c+o+a.e/2}if(!a.ok&&a.x<X-26){a.ok=true;g.sc++;score()}}
+ /* distractions : figatelli et ballon passent à droite du flamant, sans jamais l'atteindre ni le toucher */
+ const leurre=()=>{const haut=Math.random()<.5,y0=SOL*(.25+Math.random()*.5);g.leurres.push({k:Math.random()<.5?figatelle:ballon,t:0,n:1.5+Math.random()*.9,a:Math.random()*6.28,w:(Math.random()<.5?-1:1)*(3+Math.random()*5),p:[[W+45,y0],[X+20+Math.random()*60,SOL*(.2+Math.random()*.6)],[X+110+Math.random()*130,haut?-60:SOL+70]],e:1.15+Math.random()*.6});g.tl=g.t+1.8+Math.random()*3};
+ const leurres=dt=>{for(const l of g.leurres){l.t+=dt/l.n;l.a+=l.w*dt;const u=l.t,q=1-u,b=i=>q*q*l.p[0][i]+2*u*q*l.p[1][i]+u*u*l.p[2][i];l.x=Math.max(X+82,b(0));l.y=b(1)}g.leurres=g.leurres.filter(l=>l.t<1)};
+ /* après le dernier sapin : le ciel se vide, puis l'aiguille suit la hauteur du flamant et le touche à coup sûr */
+ const finale=dt=>{if(g.st==='calme'){g.v+=1250*dt;g.y+=g.v*dt;if(g.y<12){g.y=12;g.v=Math.max(0,g.v)}if(g.y>SOL-12){g.y=SOL-12;g.v=Math.min(0,g.v)}
+   const s=vit()*dt;g.d+=s;for(const a of g.arbres)a.x-=s;g.arbres=g.arbres.filter(a=>a.x>-50);leurres(dt);
+   if(!g.ai){if(g.t-g.t0>2)g.ai={x:W+25,y:g.y,a:0};return}
+   const o=g.ai,y=o.y;o.y+=(g.y-o.y)*(1-Math.exp(-(4+26*Math.max(0,1-(o.x-X)/240))*dt));const vy=(o.y-y)/dt;o.a+=(Math.max(-.3,Math.min(.3,-vy/700))-o.a)*(1-Math.exp(-8*dt));o.x-=(120+Math.max(0,W-o.x)*.55)*dt;
+   if(o.x<=X+6){o.x=X-12;o.y=g.y;g.st='pique';g.t1=g.t;g.v=-170;log('flamant : touché par l’aiguille');msg('Aïe !');g.plumes=Array.from({length:18},(_,i)=>({x:X,y:g.y,u:Math.cos(i*.35)*(50+i*9%110),v:-40-Math.random()*190,a:i}))}return}
+  for(const f of g.plumes){f.x+=f.u*dt;f.y+=f.v*dt;f.u*=1-1.2*dt;f.v+=170*dt;f.v=Math.min(f.v,55);f.a+=3*dt}
+  if(g.t-g.t1>.55){g.v+=900*dt;g.y=Math.min(SOL-10,g.y+g.v*dt);g.ai.y=g.y}
+  if(g.t-g.t1>2.6)g.st='gagne'};
+ const pas=dt=>{g.t+=dt;if(g.st==='calme'||g.st==='pique'){finale(dt);return}if(g.st!=='vol')return;g.v+=1250*dt;g.y+=g.v*dt;if(g.y<12){g.y=12;g.v=Math.max(0,g.v)}
+  if(g.sc>=2&&g.sc<BUT-1&&g.t>g.tl&&g.leurres.length<2)leurre();leurres(dt);const s=vit()*dt;g.d+=s;for(const a of g.arbres){a.x-=s;if(a.mob){const o=AMP*Math.sin(g.t*1.8+a.ph);a.h=a.c+o-a.e/2;a.b=a.c+o+a.e/2}if(!a.ok&&a.x<X-26){a.ok=true;g.sc++;score()}}
   g.arbres=g.arbres.filter(a=>a.x>-50);pousse();
-  if(g.sc>=BUT){P.mandat=true;saveP();log('flamant : gagné');g.st='gagne';return}
+  if(g.sc>=BUT){P.mandat=true;saveP();log('flamant : gagné');g.st='calme';g.t0=g.t;return}
   if(g.y>SOL-11||g.arbres.some(touche))perdu()};
  const dessin=()=>{c.fillStyle=ciel;c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.75)';for(const[x,y,r]of et){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
   c.fillStyle='#2b2857';c.beginPath();c.moveTo(0,SOL);c.lineTo(0,SOL-60);c.quadraticCurveTo(90,SOL-70,150,SOL-100);c.quadraticCurveTo(230,SOL-130,280,SOL-74);c.lineTo(W,SOL-50);c.lineTo(W,SOL);c.fill();c.fillRect(196,SOL-146,30,34);c.fillRect(220,SOL-174,12,60);
   for(const a of g.arbres){sapin(c,a.x,a.b,SOL-a.b+6,1);sapin(c,a.x,a.h,a.h+6,-1)}
-  c.fillStyle='#f3f7fd';c.fillRect(0,SOL,W,H-SOL);c.fillStyle='#d5e0f0';c.fillRect(0,SOL,W,3);flam(c,X,g.y,g.st==='pret'?-1:g.v,g.t)};
+  c.fillStyle='#f3f7fd';c.fillRect(0,SOL,W,H-SOL);c.fillStyle='#d5e0f0';c.fillRect(0,SOL,W,3);c.fillStyle='#c9d6ea';for(let i=0;i<9;i++){const x=((i*47-g.d)%423+423)%423-40;c.fillRect(x,SOL+12+i%3*8,20,2.5)}
+  for(const l of g.leurres){c.save();c.translate(l.x,l.y);c.rotate(l.a);const z=l.e*(1+.18*Math.sin(g.t*14));c.scale(z,z);l.k(c);c.restore()}
+  const pq=g.st==='pique';if(g.ai&&!pq)aiguille(c,g.ai.x,g.ai.y,g.ai.a,g.t);
+  flam(c,X,g.y,g.st==='pret'?-1:pq?420:g.v,pq?0:g.t);if(pq){aiguille(c,g.ai.x,g.ai.y,g.ai.a,g.t);c.fillStyle='#ff86ab';c.beginPath();c.ellipse(X+2,g.y+2,9,8,0,0,7);c.fill();
+   for(const f of g.plumes){c.save();c.translate(f.x,f.y);c.rotate(f.a);c.fillStyle=f.a%2<1?'#ffb3c9':'#ff86ab';c.beginPath();c.ellipse(0,0,6,2.2,0,0,7);c.fill();c.restore()}
+   const q=g.t-g.t1;if(q<.16){c.fillStyle=`rgba(255,255,255,${.8*(1-q/.16)})`;c.fillRect(0,0,W,H)}}};
  let av=0,acc=0;const boucle=now=>{if(G!==g)return;if(!document.contains(cv)){stopGame();return}const d=av?Math.min(.05,(now-av)/1000):0;av=now;acc+=d;while(acc>=1/120){pas(1/120);acc-=1/120;if(g.st==='gagne')break}
   if(g.st==='gagne'){stopGame();mandat();return}
   if(g.st==='pret')g.y=H*.42+Math.sin(g.t*3)*6;dessin();g.raf=requestAnimationFrame(boucle)};
- const tape=e=>{if(e)e.preventDefault();if(G!==g)return;if(g.st==='perdu'){if(performance.now()-g.fin<600)return;raz();g.st='pret'}if(g.st==='pret'){raz();g.st='vol';msg('')}g.v=-365};
+ const tape=e=>{if(e)e.preventDefault();if(G!==g||g.st==='pique'||g.st==='gagne')return;if(g.st==='perdu'){if(performance.now()-g.fin<600)return;raz();g.st='pret'}if(g.st==='pret'){raz();g.st='vol';msg('')}g.v=-365};
  cv.addEventListener('pointerdown',tape);g.tape=tape;raz();msg(`Touchez l’écran pour battre des ailes. ${BUT} sapins à passer.`);g.raf=requestAnimationFrame(boucle)}
 function mandat(){stopGame();if(!P.mandat)return home();$('app').innerHTML=bar('Mandat','home')+`<div class="scr"><div class="mandat"><small>Jeudi 17 décembre</small><h2>Mandat de perquisition</h2><p><b>Le mandat de perquisition a été obtenu.</b></p><p>Les portes s’ouvrent :</p><ul><li>Bureau d’Olivier</li><li>Bureau de Fabrice</li><li>Bureau d’Aude</li></ul><p>Montrez cet écran à un enquêteur.</p><span class="tampon">Accordé</span></div></div>`}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&son){stopSon();etatVoix()}if(document.hidden&&G&&G.st==='vol'){G.st='pret';const m=$('gmsg');if(m){m.textContent='Pause. Touchez pour recommencer.';m.classList.remove('hidden')}}});
@@ -343,11 +371,11 @@ $('kb').addEventListener('submit',e=>{e.preventDefault();if(matches($('kbi').val
 
 /* appui long de 2 s sur l'heure : clavier enquêteur (écran verrouillé) ou reverrouillage */
 let lp=null;
-function longPress(el,fn){const go=e=>{lp=setTimeout(fn,2000)},stop=()=>clearTimeout(lp);el.addEventListener('pointerdown',go);for(const ev of['pointerup','pointerleave','pointercancel'])el.addEventListener(ev,stop);el.addEventListener('contextmenu',e=>e.preventDefault())}
+function longPress(el,fn,ms=2000){const go=e=>{lp=setTimeout(fn,ms)},stop=()=>clearTimeout(lp);el.addEventListener('pointerdown',go);for(const ev of['pointerup','pointerleave','pointercancel'])el.addEventListener(ev,stop);el.addEventListener('contextmenu',e=>e.preventDefault())}
 const showKb=on=>{$('kb').classList.toggle('hidden',!on);$('kbt').setAttribute('aria-expanded',on);if(on){$('kbi').focus();$('kb').scrollIntoView({block:'nearest'})}};
 $('kbt').addEventListener('click',()=>{stopMic();$('say').classList.remove('bad');$('say').textContent='Dites le mot, ou écrivez-le';showKb($('kb').classList.contains('hidden'))});
 longPress($('clock'),()=>showKb(true));
-longPress($('sbt'),()=>{if(unlocked)relock()});
+longPress($('sbt'),()=>{if(unlocked)relock()},5000);
 
 /* ----- reconnaissance vocale de Safari (page hébergée hors de Claude) ----- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
