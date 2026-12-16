@@ -115,7 +115,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .big{border-radius:10px;overflow:hidden;background:#000}
 .cap{color:var(--mute);font-size:14px;margin:10px 2px}
 .top h1{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.icon .off{opacity:.45}
 .th.nv b::after{content:"";display:inline-block;width:10px;height:10px;margin-left:8px;border-radius:50%;background:#2f7cf6}.th.nv .pv{color:var(--ink);font-weight:600}
 .ban{position:absolute;z-index:8;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0));display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-radius:18px;background:rgba(38,46,74,.97);box-shadow:0 8px 26px rgba(0,0,0,.5);text-align:left;font-size:15px;line-height:1.25;transform:translateY(-160%);visibility:hidden;transition:transform .35s ease,visibility 0s .35s}
 .ban.vu{transform:none;visibility:visible;transition:transform .35s ease}.ban.inerte{pointer-events:none}
@@ -134,6 +133,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pip{display:flex;gap:4px;justify-content:center;margin-top:3px}.pip i{width:14px;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}.pip i.on{background:#fff}
 .rl{display:flex;align-items:center;gap:10px;margin-bottom:10px;opacity:.75}.rl span{width:118px;font-size:14px;white-space:nowrap}.rl i{flex:1;height:22px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.rl u{display:block;height:100%}.rl b{width:70px;text-align:right;font-variant-numeric:tabular-nums}.rl.tet{opacity:1;font-weight:700}
 @media(max-height:600px){.dock{display:none}.plein .icon span{width:56px;height:56px}.plein .icon{gap:4px;font-size:13px}.bx{gap:5px;padding:5px 12px 8px}.bl{padding:2px 8px}.bx button{min-height:44px}.home{gap:14px 10px;padding-top:20px}}
+.chk{position:relative}.chk::after{content:"";position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:2px solid var(--navy2);background:#8089a0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/18px no-repeat}.chk.ok::after{background-color:#1fae5b}
 .bdg{position:relative}.bdg[data-n]::after{content:attr(data-n);position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;border-radius:12px;background:#ff3b30;color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center}
 .rep{display:flex;flex-direction:column;align-items:center;text-align:center}.rep .jt{margin:4px 0 2px;font-size:23px}.rh{margin:0 0 14px;color:var(--ink);font-size:15.5px}
 .pts{display:flex;gap:18px}.pts i{width:14px;height:14px;border:2px solid #fff;border-radius:50%}.pts i.on{background:#fff}
@@ -201,11 +201,11 @@ function home(){chargeVoix();$('app').innerHTML=`<div class="home${P.mandat?' pl
  <button class="icon" data-go="msgs"><span class="bdg" ${P.nv.length?`data-n="${P.nv.length}"`:''} style="background:#2fbf71">${ICON.msg}</span>Messages</button>
  <button class="icon" data-go="notes"><span style="background:#f2c230;color:#3a2a00">✎</span>Notes</button>
  <button class="icon" data-go="photos"><span style="background:linear-gradient(135deg,#ff7a59,#7a5cff)">◐</span>Photos</button>
- <button class="icon" data-go="quiz"><span style="background:#2f7cf6">?</span>Quiz</button>
- <button class="icon" data-go="flamant"><span class="${P.quiz?'':'off'}" style="background:#ff86ab">${P.quiz?ICON.fla:ICON.cad}</span>Floppy Flamant</button>
+ <button class="icon" data-go="quiz"><span class="chk${P.quiz?' ok':''}" style="background:#2f7cf6">?</span>Quiz</button>
+ <button class="icon" data-go="flamant"><span class="chk${P.flap?' ok':''}" style="background:#ff86ab">${ICON.fla}</span>Floppy Flamant</button>
  <button class="icon" data-go="sante"><span style="background:#fff">${ICON.pls}</span>Santé</button>
  <button class="icon" data-go="meteo"><span style="background:linear-gradient(180deg,#2c7be0,#7cc0f5)">${ICON.met}</span>Météo</button>
- <button class="icon" data-go="bourse"><span class="${P.flap?'':'off'}" style="background:#0f1a2e;border:1px solid #31507f">${P.flap?ICON.bou:ICON.cad}</span>Bourse</button>
+ <button class="icon" data-go="bourse"><span class="chk${P.bourse?' ok':''}" style="background:#0f1a2e;border:1px solid #31507f">${ICON.bou}</span>Bourse</button>
  ${P.mandat?'<button class="icon" data-go="mandat"><span style="background:#f7f1e1;color:#b3172b">§</span>Mandat</button>':''}
  </div><div class="dock"></div>`}
 function bar(title,back,mj){return`<div class="top"><button data-go="${back}">‹ Retour</button><h1${mj?` data-mj="${mj}"`:''}>${esc(title)}</h1></div>`}
@@ -277,19 +277,25 @@ const TRICOT=[
 ["Dernière question. Au tricot, une maille à l’endroit, une maille à…",["L’envers","L’ail","L’étroit","Marseille"]],
 ["Dernière question. Dans quoi une aiguille est-elle réputée introuvable ?",["Une botte de foin","Une bouillabaisse","Un sac de sport","Le budget de JB"]]
 ];
-const SERIE=8,BUT=20,CLE='tel-jeu-2';
-const P0={tps:0,nd:0,nv:[],quiz:false,code:false,ec:[],voix:false,flap:false,mandat:false};
+const SERIE=8,BUT=20,CLE='tel-jeu-3';
+const P0={tps:0,nd:0,nv:[],quiz:false,code:false,ec:[],voix:false,flap:false,bourse:false,mandat:false};
 let P={...P0},qz=null,G=null,defaites=0,deck=[],deckT=[];
 try{P={...P,...JSON.parse(localStorage.getItem(CLE)||'{}')}}catch(e){}
 const saveP=()=>{try{localStorage.setItem(CLE,JSON.stringify(P))}catch(e){}};
 function resetJeu(){stopGame();P={...P0,ec:[]};krach=0;stopSon();essais=0;bloque=0;saisie='';qz=null;defaites=0;deck=[];deckT=[];try{localStorage.removeItem(CLE)}catch(e){}}
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function nextQ(){const last=qz.ok===SERIE-1;if(last){if(!deckT.length)deckT=mix(TRICOT);qz.q=deckT.pop()}else{if(!deck.length)deck=mix(QUIZ);qz.q=deck.pop()}qz.opts=mix(qz.q[1]);qz.wait=false}
-function quiz(){if(P.quiz){$('app').innerHTML=bar('Quiz','home')+`<div class="scr jx"><p class="jt">${SERIE} sur ${SERIE}.</p><p>Floppy Flamant est débloqué.</p><button class="jb" data-go="flamant">Jouer</button></div>`;return}
+/* trois épreuves, dans n'importe quel ordre : le mandat arrive quand les trois sont réussies */
+const EPR=[['quiz','quiz','Quiz'],['flap','flamant','Floppy Flamant'],['bourse','bourse','Bourse']];
+const reste=()=>EPR.filter(e=>!P[e[0]]);
+function reussi(k,t){P[k]=true;if(!reste().length)P.mandat=true;saveP();bilan(k,t)}
+function bilan(k,t){const r=reste(),e=EPR.find(x=>x[0]===k);stopGame();qz=null;if(!r.length){mandat();return}
+ $('app').innerHTML=bar(e[2],'home')+`<div class="scr jx"><p class="jt">${t||'Épreuve réussie'}</p><p>${3-r.length} épreuve${r.length<2?'s':''} sur 3. Pour obtenir le mandat, il reste :</p>${r.map(x=>`<button class="jb" data-go="${x[1]}">${x[2]}</button>`).join('')}</div>`}
+function quiz(){if(P.quiz){bilan('quiz',`${SERIE} sur ${SERIE}`);return}
  qz={ok:0};nextQ();showQ()}
 function showQ(){$('app').innerHTML=bar('Quiz','home','quiz')+`<div class="scr"><div class="dots" aria-label="${qz.ok} bonnes réponses sur ${SERIE}">${Array.from({length:SERIE},(_,i)=>`<i class="${i<qz.ok?'on':''}"></i>`).join('')}</div><p class="jr">${SERIE} bonnes réponses d’affilée. Une erreur, et on repart de zéro.</p><h2 class="jq">${esc(qz.q[0])}</h2>${qz.opts.map((o,i)=>`<button class="jo" data-q="${i}">${esc(o)}</button>`).join('')}<p class="jf" id="jf" aria-live="polite"></p></div>`}
 function answer(i,b){if(!qz||qz.wait)return;const me=qz;me.wait=true;const ok=me.opts[i]===me.q[1][0];b.classList.add(ok?'good':'badq');
- if(ok){me.ok++;$('jf').textContent=me.ok===SERIE?'Gagné !':'Exact.';setTimeout(()=>{if(qz!==me||!$('jf'))return;if(me.ok===SERIE){P.quiz=true;saveP();quiz()}else{nextQ();showQ()}},800)}
+ if(ok){me.ok++;$('jf').textContent=me.ok===SERIE?'Gagné !':'Exact.';setTimeout(()=>{if(qz!==me||!$('jf'))return;if(me.ok===SERIE)reussi('quiz',`${SERIE} sur ${SERIE}`);else{nextQ();showQ()}},800)}
  else{$('jf').textContent=me.ok?`Raté. Série perdue à ${me.ok} sur ${SERIE}.`:'Raté.';setTimeout(()=>{if(qz!==me||!$('jf'))return;me.ok=0;nextQ();showQ()},1800)}}
 /* répondeur : 3 messages derrière un code à 4 chiffres (carte d'identité de Patrick) */
 const VOIX=[{nom:'Olivier',heure:'17:12',f:'olivier',d:17},{nom:'Fabrice',heure:'17:25',f:'fabrice',d:22},{nom:'Aude',heure:'17:38',f:'aude',d:21}];
@@ -336,7 +342,6 @@ function aiguille(c,x,y,a,t){c.save();c.translate(x,y);c.rotate(a);c.lineCap='ro
  c.fillStyle='#56647c';c.beginPath();c.moveTo(0,0);c.lineTo(20,-4.2);c.lineTo(164,-4.2);c.lineTo(164,4.2);c.lineTo(20,4.2);c.closePath();c.fill();c.fillStyle='#dfe7f2';c.beginPath();c.moveTo(2,0);c.lineTo(20,-3);c.lineTo(164,-3);c.lineTo(164,1);c.lineTo(20,1);c.closePath();c.fill();
  c.fillStyle='#e3263b';c.beginPath();c.arc(168,0,9,0,7);c.fill();c.fillStyle='#ff9aa6';c.beginPath();c.arc(165,-3,2.6,0,7);c.fill();c.restore()}
 function flamant(){stopGame();
- if(!P.quiz){$('app').innerHTML=bar('Floppy Flamant','home')+`<div class="scr jx"><p class="jt">Verrouillé</p><p>Réussissez d’abord le quiz : ${SERIE} bonnes réponses d’affilée.</p><button class="jb" data-go="quiz">Ouvrir le quiz</button></div>`;return}
  $('app').innerHTML=bar('Floppy Flamant','home','flamant')+`<div class="gbox"><canvas id="gc" aria-label="Jeu du flamant"></canvas><div class="gsc" id="gsc">0 / ${BUT}</div><div class="gmsg" id="gmsg"></div></div>`;
  const cv=$('gc'),box=cv.parentElement,W=360,H=Math.max(300,Math.round(W*box.clientHeight/box.clientWidth)),k=Math.min(3,window.devicePixelRatio||1)*box.clientWidth/W;
  cv.width=Math.round(W*k);cv.height=Math.round(H*k);const c=cv.getContext('2d');c.scale(k,k);const SOL=H-40,X=96;
@@ -366,7 +371,7 @@ function flamant(){stopGame();
  const pas=dt=>{g.t+=dt;if(g.st==='calme'||g.st==='pique'){finale(dt);return}if(g.st!=='vol')return;g.v+=1250*dt;g.y+=g.v*dt;if(g.y<12){g.y=12;g.v=Math.max(0,g.v)}
   if(g.sc>=2&&g.sc<BUT-1&&g.t>g.tl&&g.leurres.length<2)leurre();leurres(dt);const s=vit()*dt;g.d+=s;for(const a of g.arbres){a.x-=s;if(a.mob){const o=AMP*Math.sin(g.t*1.8+a.ph);a.h=a.c+o-a.e/2;a.b=a.c+o+a.e/2}if(!a.ok&&a.x<X-26){a.ok=true;g.sc++;score()}}
   g.arbres=g.arbres.filter(a=>a.x>-50);pousse();
-  if(g.sc>=BUT){P.flap=true;saveP();log('flamant : gagné');g.st='calme';g.t0=g.t;return}
+  if(g.sc>=BUT){P.flap=true;if(!reste().length)P.mandat=true;saveP();log('flamant : gagné');g.st='calme';g.t0=g.t;return}
   if(g.y>SOL-11||g.arbres.some(touche))perdu()};
  const dessin=()=>{c.fillStyle=ciel;c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.75)';for(const[x,y,r]of et){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
   c.fillStyle='#2b2857';c.beginPath();c.moveTo(0,SOL);c.lineTo(0,SOL-60);c.quadraticCurveTo(90,SOL-70,150,SOL-100);c.quadraticCurveTo(230,SOL-130,280,SOL-74);c.lineTo(W,SOL-50);c.lineTo(W,SOL);c.fill();c.fillRect(196,SOL-146,30,34);c.fillRect(220,SOL-174,12,60);
@@ -378,7 +383,7 @@ function flamant(){stopGame();
    for(const f of g.plumes){c.save();c.translate(f.x,f.y);c.rotate(f.a);c.fillStyle=f.a%2<1?'#ffb3c9':'#ff86ab';c.beginPath();c.ellipse(0,0,6,2.2,0,0,7);c.fill();c.restore()}
    const q=g.t-g.t1;if(q<.16){c.fillStyle=`rgba(255,255,255,${.8*(1-q/.16)})`;c.fillRect(0,0,W,H)}}};
  let av=0,acc=0;const boucle=now=>{if(G!==g)return;if(!document.contains(cv)){stopGame();return}const d=av?Math.min(.05,(now-av)/1000):0;av=now;acc+=d;while(acc>=1/120){pas(1/120);acc-=1/120;if(g.st==='gagne')break}
-  if(g.st==='gagne'){stopGame();bourse();return}
+  if(g.st==='gagne'){reussi('flap','20 sapins et une aiguille');return}
   if(g.st==='pret')g.y=H*.42+Math.sin(g.t*3)*6;dessin();g.raf=requestAnimationFrame(boucle)};
  const tape=e=>{if(e)e.preventDefault();if(G!==g||g.st==='pique'||g.st==='gagne')return;if(g.st==='perdu'){if(performance.now()-g.fin<600)return;raz();g.st='pret'}if(g.st==='pret'){raz();g.st='vol';msg('')}g.v=-365};
  cv.addEventListener('pointerdown',tape);g.tape=tape;raz();msg(`Touchez l’écran pour battre des ailes. ${BUT} sapins à passer.`);g.raf=requestAnimationFrame(boucle)}
@@ -387,8 +392,7 @@ const eur=n=>Math.round(n).toLocaleString('fr-FR').replace(/\s/g,'\u202f');
 const NOUS='#ff86ab',RIV=[['Verso','#5ab8ff'],['Elyse','#ffc53d']];
 let B=null,krach=0;
 function bourse(){stopGame();
- if(!P.flap){$('app').innerHTML=bar('Bourse','home')+`<div class="scr jx"><p class="jt">Marché fermé</p><p>La séance ouvre après Floppy Flamant.</p><button class="jb" data-go="flamant">Jouer à Floppy Flamant</button></div>`;return}
- if(P.mandat){$('app').innerHTML=bar('Bourse','home')+`<div class="scr jx"><p class="jt">Marché remporté</p><p>H4 fournira l’e-SAF. Verso et Elyse demandent une revanche.</p><button class="jb" data-go="mandat">Voir le mandat</button></div>`;return}
+ if(P.bourse){bilan('bourse','Marché remporté');return}
  $('app').innerHTML=bar('Bourse','home','bourse')+`<div class="scr bo"><h2>Enchère 1 : vendre moins cher que Verso et Elyse</h2><p>L’État désigne un organisme qui achète l’e-SAF français : 160 000 t par an au plus, jusqu’à 15 ans. Trois candidats, le moins cher l’emporte.</p>
  <ol><li><b>Bloquez l’électricité</b> quand elle est basse, en 4 fois. Votre coût baisse.</li><li><b>Baissez votre prix</b>, mais jamais sous votre coût.</li><li><b>Soyez le moins cher</b> à la cloche. Une offre de dernière minute prolonge la séance.</li></ol>
  <button class="jb" data-b="go">Ouvrir la séance</button><p class="bn">Mode PLF 2027, article 24. Chiffres inventés.</p></div>`}
@@ -419,18 +423,18 @@ function seance(){stopGame();$('app').innerHTML=bar('Bourse','home','bourse')+`<
  const fin=()=>{const cu=coutB(b),lo=b.mini();cancelAnimationFrame(b.raf);B=null;if(b.me<lo&&b.me>=cu){log(`bourse : gagné à ${Math.round(b.me)}`);revente(Math.round(b.me));return}
   krach++;const g=b.r[0].p<b.r[1].p?b.r[0]:b.r[1];log('bourse : perdu');$('app').innerHTML=bar('Bourse','home','bourse')+`<div class="scr jx"><p class="jt">${b.me<lo?'Vendu à perte':'Marché perdu'}</p><p>${b.me<lo?`Vous êtes le moins cher, mais ${eur(cu-b.me)} € par tonne sous votre coût. JB refuse de signer.`:`${g.n} l’emporte à ${eur(g.p)} €/t. Vous étiez à ${eur(b.me)}.`}</p><p class="bn">${b.lock.length<4?'Pensez à bloquer les 4 parts d’électricité quand elle est basse.':'Bloquez l’électricité au plus bas, puis restez devant jusqu’à la cloche.'}</p><button class="jb" data-b="go">Nouvelle séance</button></div>`};
  let av=0,acc=0;const boucle=n=>{if(B!==b)return;if(!document.contains(cv)){stopGame();return}const d=av?Math.min(.1,(n-av)/1000):0;av=n;acc+=d;while(acc>=.05){pas(.05);acc-=.05}if(b.t>=b.fin){fin();return}trace();if(n-b.ui>120){b.ui=n;ui()}b.raf=requestAnimationFrame(boucle)};b.h.push([0,b.me,b.r[0].p,b.r[1].p,coutB(b)]);ui();W=cv.clientWidth;H=cv.clientHeight;cv.width=W*k;cv.height=H*k;c.scale(k,k);b.raf=requestAnimationFrame(boucle)}
-function ordre(o){if(o==='go'){seance();return}if(o==='vendu'){if(B&&B.vendu)B.vendu();return}if(o==='mandat'){P.mandat=true;saveP();mandat();return}const b=B;if(!b||b.etat!=='achat')return;
+function ordre(o){if(o==='go'){seance();return}if(o==='vendu'){if(B&&B.vendu)B.vendu();return}if(o==='mandat'){bilan('bourse','Marché remporté');return}const b=B;if(!b||b.etat!=='achat')return;
  if(o==='elec'){if(b.lock.length<4){b.lock.push(b.el);b.info(`¼ de l’électricité bloqué à ${Math.round(b.el)} €/MWh.`);b.ui=0}return}
  b.me=Math.max(2000,b.me-Number(o));b.offre();b.ui=0;if(b.me<coutB(b))b.info('Attention : vous vendez à perte !')}
 /* deuxième enchère : l'organisme revend au plus offrant ; l'écart n'est pas payé par l'État */
 function revente(achat){stopGame();const N=[['Kéro et Fils','#5ab8ff'],['Aéro Canari','#ffc53d'],['Pétroles du Midi','#7bdc9a']];$('app').innerHTML=bar('Bourse','home','bourse')+`<div class="scr bo"><h2>Marché gagné à ${eur(achat)} €/t !</h2><p><b>Enchère 2 :</b> l’organisme revend votre e-SAF aux fournisseurs de carburant, au plus offrant. Tenez le marteau : tapez au bon moment.</p><div id="rv"></div><button class="jb" data-b="vendu">Adjugé !</button><p class="bn" id="rt"></p></div>`;
  const b=B={raf:0,etat:'vente',t:0},ph=N.map(()=>Math.random()*6.28),pr=i=>2150+b.t*28+520*Math.sin(b.t*(.9+i*.23)+ph[i])+180*Math.sin(b.t*2.3+ph[i]*2);if(DEBUG)window.bour=b;
- b.vendu=()=>{const l=N.map((x,i)=>[pr(i),x[0]]).sort((a,z)=>z[0]-a[0])[0],v=Math.round(l[0]/10)*10;stopGame();P.mandat=true;saveP();$('app').innerHTML=bar('Bourse','home')+`<div class="scr bo"><h2>Adjugé à ${l[1]}, ${eur(v)} €/t</h2><div class="ct"><div class="mr"><span>Acheté à Hy2gen</span><b>${eur(achat)} €</b></div><div class="mr"><span>Revendu</span><b>${eur(v)} €</b></div><div class="mr"><span>Écart par tonne</span><b>${eur(achat-v)} €</b></div></div><p>Qui paie l’écart ? Les excédents passés, puis les amendes européennes, puis les fournisseurs de kérosène. Pas l’État.</p><p><b>H4 est sauvé. À un détail près : sans la ligne THT, pas d’électricité. Et quelqu’un voulait la bloquer.</b></p><button class="jb" data-b="mandat">Recevoir le mandat</button></div>`};
+ b.vendu=()=>{const l=N.map((x,i)=>[pr(i),x[0]]).sort((a,z)=>z[0]-a[0])[0],v=Math.round(l[0]/10)*10;stopGame();P.bourse=true;if(!reste().length)P.mandat=true;saveP();$('app').innerHTML=bar('Bourse','home')+`<div class="scr bo"><h2>Adjugé à ${l[1]}, ${eur(v)} €/t</h2><div class="ct"><div class="mr"><span>Acheté à Hy2gen</span><b>${eur(achat)} €</b></div><div class="mr"><span>Revendu</span><b>${eur(v)} €</b></div><div class="mr"><span>Écart par tonne</span><b>${eur(achat-v)} €</b></div></div><p>Qui paie l’écart ? Les excédents passés, puis les amendes européennes, puis les fournisseurs de kérosène. Pas l’État.</p><p><b>H4 est sauvé. À un détail près : sans la ligne THT, pas d’électricité. Et quelqu’un voulait la bloquer.</b></p><button class="jb" data-b="mandat">${reste().length?'Continuer':'Recevoir le mandat'}</button></div>`};
  let av=0;const boucle=n=>{if(B!==b)return;if(!$('rv')){stopGame();return}b.t+=av?Math.min(.1,(n-av)/1000):0;av=n;const l=N.map((x,i)=>[pr(i),x]),mx=Math.max(...l.map(x=>x[0]));$('rv').innerHTML=l.map(([p,x])=>`<div class="rl${p===mx?' tet':''}"><span>${x[0]}</span><i><u style="width:${Math.max(6,Math.min(100,(p-1300)/18))}%;background:${x[1]}"></u></i><b>${eur(Math.round(p/10)*10)} €</b></div>`).join('');$('rt').textContent=`Fin de la vente dans ${Math.max(0,Math.ceil(20-b.t))} s`;if(b.t>=20){b.vendu();return}b.raf=requestAnimationFrame(boucle)};b.raf=requestAnimationFrame(boucle)}
 function mandat(){stopGame();if(!P.mandat)return home();$('app').innerHTML=bar('Mandat','home')+`<div class="scr"><div class="mandat"><small>Jeudi 17 décembre</small><h2>Mandat de perquisition</h2><p><b>Le mandat de perquisition a été obtenu.</b></p><p>Les portes s’ouvrent :</p><ul><li>Bureau d’Olivier</li><li>Bureau de Fabrice</li><li>Bureau d’Aude</li></ul><p>Montrez cet écran à un enquêteur.</p><span class="tampon">Accordé</span></div></div>`}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&son){stopSon();etatVoix()}if(document.hidden&&G&&G.st==='vol'){G.st='pret';const m=$('gmsg');if(m){m.textContent='Pause. Touchez pour recommencer.';m.classList.remove('hidden')}}});
 /* secours MJ : appui long de 2 s sur le titre « Quiz », « Répondeur » ou « Flamant » pour passer l'épreuve */
-let mjt=null;$('app').addEventListener('pointerdown',e=>{const h=e.target.closest('h1[data-mj]');if(!h)return;clearTimeout(mjt);mjt=setTimeout(()=>{if(!document.contains(h))return;if(h.dataset.mj==='quiz'){P.quiz=true;saveP();quiz()}else if(h.dataset.mj==='voix'){P.code=P.voix=true;P.ec=[0,1,2];saveP();stopSon();repondeur()}else if(h.dataset.mj==='bourse'){P.mandat=true;saveP();mandat()}else{P.flap=true;saveP();bourse()}},2000)});
+let mjt=null;$('app').addEventListener('pointerdown',e=>{const h=e.target.closest('h1[data-mj]');if(!h)return;clearTimeout(mjt);mjt=setTimeout(()=>{if(!document.contains(h))return;if(h.dataset.mj==='quiz'){qz=null;reussi('quiz')}else if(h.dataset.mj==='voix'){P.code=P.voix=true;P.ec=[0,1,2];saveP();stopSon();repondeur()}else if(h.dataset.mj==='bourse')reussi('bourse');else reussi('flap')},2000)});
 for(const ev of['pointerup','pointercancel'])$('app').addEventListener(ev,()=>clearTimeout(mjt));
 $('app').addEventListener('contextmenu',e=>{if(e.target.closest('h1,canvas'))e.preventDefault()});
 const VIEWS={home,msgs,notes,photos,quiz,repondeur,flamant,bourse,mandat,sante,meteo};
