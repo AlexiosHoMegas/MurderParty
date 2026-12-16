@@ -1,5 +1,5 @@
 {
- "at": 1797453397573,
+ "at": 1797457665852,
  "date": "jeudi 17 décembre",
  "enigme": "DORMATTER",
  "fond": "",
@@ -94,6 +94,26 @@
    "nom": "Thierry"
   },
   {
+   "couleur": "#3d7bd9",
+   "msgs": [
+    {
+     "de": "jour",
+     "texte": "Aujourd’hui"
+    },
+    {
+     "de": "eux",
+     "heure": "17:33",
+     "texte": "Je rate le pot, désolé. Gardez-moi du figatelli. Pas toi, je sais, tu es végétarien."
+    },
+    {
+     "de": "eux",
+     "heure": "17:34",
+     "texte": "Au fait, le V de Patrick V. Dupont, c’est pour quoi ? Victor ? Valentin ? Verdier ?"
+    }
+   ],
+   "nom": "Alexis"
+  },
+  {
    "couleur": "#12a0a8",
    "msgs": [
     {
@@ -177,6 +197,36 @@
     }
    ],
    "nom": "JB"
+  },
+  {
+   "couleur": "#8a6d3b",
+   "msgs": [
+    {
+     "de": "jour",
+     "texte": "Aujourd’hui"
+    },
+    {
+     "de": "eux",
+     "heure": "16:40",
+     "texte": "Alors, ce pot de Noël ? Embrasse tout le monde de ma part. Enfin, pas Cyril."
+    },
+    {
+     "de": "moi",
+     "heure": "16:44",
+     "texte": "Transmis."
+    },
+    {
+     "de": "eux",
+     "heure": "16:45",
+     "texte": "Et nos mails, tu les as bien effacés ?"
+    },
+    {
+     "de": "moi",
+     "heure": "16:46",
+     "texte": "Mieux que ça. Je les ai archivés."
+    }
+   ],
+   "nom": "Julien"
   }
  ],
  "url": "https://alexioshomegas.github.io/MurderParty/",
