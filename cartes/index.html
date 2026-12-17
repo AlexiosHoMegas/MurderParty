@@ -199,25 +199,30 @@ const post=o=>fetch(API(),{method:'POST',headers:{'content-type':'application/js
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const plain=h=>String(h).replace(/&nbsp;/g,' ').replace(/<[^>]+>/g,'');
 const radios=(n,opts,cur)=>opts.map((o,i)=>`<label><input type="radio" name="${n}" value="${i}" ${String(cur)===String(i)?'checked':''}><span>${esc(o)}</span></label>`).join('');
-const VKEY='mp-vote';
 function renderVote(){
-  let last={};try{last=JSON.parse(localStorage.getItem(VKEY+ME.key)||'{}')}catch(e){}
-  const champ=(id,ph,v)=>`<textarea class="vt" id="${id}" rows="2" maxlength="200" placeholder="${ph}">${esc(v||'')}</textarea>`;
-  $('v-vote').innerHTML=`<h1>Votre accusation</h1><p class="note" style="margin-top:6px!important">Écrivez vos réponses avec vos mots. Vous pouvez changer d'avis : seul le dernier vote compte.</p>
-  <form id="vf">${sec('Qui a tué Patrick ?',champ('vq','Le nom du coupable',last.q))}
-  ${sec('Comment ?',champ('vc','L’arme, la façon de faire',last.c))}
-  ${sec('Pourquoi ?',champ('vw','Le mobile',last.w))}
-  <button id="vgo" type="submit">Envoyer mon vote</button><p id="vst" role="status">${last.at?'Vote envoyé à '+new Date(last.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'. Vous pouvez le modifier.':''}</p></form>`;
+  const champ=(id,ph)=>`<textarea class="vt" id="${id}" rows="2" maxlength="200" placeholder="${ph}"></textarea>`;
+  const fige=(v,msg)=>{$('v-vote').innerHTML=`<h1>Votre accusation</h1><p class="note" style="margin-top:6px!important">${msg||'Vote enregistré à '+new Date(v.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'. Un seul vote par personne : il ne peut plus être modifié.'}</p>
+    ${sec('Qui a tué Patrick ?',`<p>${esc(v.q)}</p>`)}${sec('Comment ?',`<p>${esc(v.c)}</p>`)}${sec('Pourquoi ?',`<p>${esc(v.w)}</p>`)}`};
+  const form=()=>{$('v-vote').innerHTML=`<h1>Votre accusation</h1><p class="note" style="margin-top:6px!important">Écrivez vos réponses avec vos mots. Un seul vote par personne : relisez-vous avant d'envoyer.</p>
+  <form id="vf">${sec('Qui a tué Patrick ?',champ('vq','Le nom du coupable'))}
+  ${sec('Comment ?',champ('vc','L’arme, la façon de faire'))}
+  ${sec('Pourquoi ?',champ('vw','Le mobile'))}
+  <button id="vgo" type="submit">Envoyer mon vote (définitif)</button><p id="vst" role="status"></p></form>`;
+  let arme=false;
   $('vf').addEventListener('submit',async e=>{e.preventDefault();
     const q=$('vq').value.trim(),c=$('vc').value.trim(),w=$('vw').value.trim();
     if(!q||!c||!w){$('vst').textContent='Répondez aux trois questions.';return}
-    const v={t:'vote',p:ME.key,nom:plain(ME.first),q,c,w,at:Date.now()};
+    if(!arme){arme=true;$('vgo').textContent='Confirmer : je ne pourrai plus changer';$('vst').textContent='Touchez encore pour envoyer.';return}
+    const v={t:'vote',p:ME.key,nom:plain(ME.first),q,c,w};
     $('vgo').disabled=true;$('vst').textContent='Envoi…';
-    try{const r=await post(v);if(!r.ok)throw new Error('HTTP '+r.status);
-      try{localStorage.setItem(VKEY+ME.key,JSON.stringify(v))}catch(e){}
-      $('vst').textContent='Vote envoyé. Vous pouvez encore le modifier.'}
+    try{const r=await post(v);const d=await r.json().catch(()=>({}));
+      if(r.status===409&&d.vote){fige(d.vote,'Vous avez déjà voté. Un seul vote par personne.');return}
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      fige({...v,at:d.at||Date.now()});return}
     catch(err){$('vst').textContent='Envoi impossible ('+(err&&err.message||'réseau')+'). Réessayez dans un instant.'}
-    $('vgo').disabled=false});
+    $('vgo').disabled=false})};
+  $('v-vote').innerHTML='<h1>Votre accusation</h1><p class="note">Chargement…</p>';
+  fetch(API()+'&p='+encodeURIComponent(ME.key),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>d.vote?fige(d.vote):form()).catch(form);
 }
 /* enquêteurs (code 0117) : toutes les cartes et le tableau des votes */
 const sansAcc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -235,8 +240,8 @@ function renderVotes(){
   const rows=all.map(s=>({s,v:V[s.key]})).sort((a,b)=>(b.v?['q','c','w'].filter(k=>ok(b.v,k)).length:-1)-(a.v?['q','c','w'].filter(k=>ok(a.v,k)).length:-1));
   const n=Object.keys(V).length,cnt=k=>Object.values(V).filter(v=>ok(v,k)).length;
   const ln=(v,k,lab,a,b)=>`<div class="vl"><span class="lab">${lab}</span><span class="${ok(v,k)?'y':'n'}">${ok(v,k)?'✓':'✗'}</span> ${esc(v[a]||'—')}${b&&v[b]?`<small>« ${esc(v[b])} »</small>`:''}</div>`;
-  $('v-vote').innerHTML=`<h1>Les votes</h1><p class="note" style="margin-top:6px!important">Mise à jour toutes les 15 secondes. Juste si la réponse contient : Aude ou Humbert ; aiguille ou tricot ; THT, haute tension, ligne, contribution ou pylône.</p>
-   <div class="sum"><div><b>${n}/${all.length}</b>ont voté</div><div><b>${cnt('q')}</b>ont trouvé Aude</div><div><b>${Object.values(V).filter(v=>['q','c','w'].every(k=>ok(v,k))).length}</b>sans faute</div></div>
+  $('v-vote').innerHTML=`<h1>Les votes</h1><p class="note" style="margin-top:6px!important">Mise à jour toutes les 15 secondes. Un vote par joueur jusqu’à la remise à zéro.</p>
+   <div class="sum"><div><b>${n}/${all.length}</b>ont voté</div><div><b>${cnt('q')}</b>ont trouvé le coupable</div><div><b>${Object.values(V).filter(v=>['q','c','w'].every(k=>ok(v,k))).length}</b>sans faute</div></div>
    <div class="mjb"><button type="button" id="vref">Actualiser</button><button type="button" id="vraz">${armed?'Confirmer : effacer tous les votes':'Remettre les votes à zéro'}</button></div><p id="vmsg" class="note"></p>
    ${rows.map(({s,v})=>v?`<div class="vc"><div class="vh"><b>${plain(s.first)}</b><small>${new Date(v.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small><span class="sc">${['q','c','w'].filter(k=>ok(v,k)).length}/3</span></div>${ln(v,'q','Qui','q','')}${ln(v,'c','Comment','c','')}${ln(v,'w','Pourquoi','w','')}</div>`
      :`<div class="vc off"><div class="vh"><b>${plain(s.first)}</b><span class="note" style="margin:0!important">Pas encore voté</span></div></div>`).join('')}`;
@@ -267,7 +272,7 @@ function show(card){
   $('gate').classList.add('hidden');$('main').classList.remove('hidden');view('moi');
 }
 function view(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  if(v==='vote'&&!ME&&COMMON)renderVotes();['moi','suspects','patrick','lettre','vote'].forEach(k=>$('v-'+k).classList.toggle('hidden',k!==v));window.scrollTo(0,0)}
+  if(v==='vote'&&!ME&&COMMON)renderVotes();if(v==='vote'&&ME&&!$('vf'))renderVote();['moi','suspects','patrick','lettre','vote'].forEach(k=>$('v-'+k).classList.toggle('hidden',k!==v));window.scrollTo(0,0)}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)view(b.dataset.v)});
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();const c=$('code').value.replace(/\D/g,'');
