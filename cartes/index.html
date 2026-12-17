@@ -108,7 +108,7 @@ nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:10.5px;le
 .vtab th{font:700 11px Montserrat,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .vtab td small{display:block;color:var(--mute);font-style:italic}
 .y{color:#8fd19e;font-weight:700}.n{color:var(--redt);font-weight:700}
-.vc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#16120f}.vc.off{opacity:.6}.vh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.vh b{font:900 19px "Playfair Display",Georgia,serif;color:var(--cream)}.vh small{color:var(--mute);flex:1}.vh .note{flex:1;text-align:right}.vl{margin:4px 0}.vl .lab{display:inline-block;width:86px;font-size:10px;color:var(--mute)}.vl small{display:block;margin-left:86px;color:var(--mute);font-style:italic}
+.vc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#16120f}.vc.off{opacity:.6}.vc.first{border:2px solid #d4a72c;background:#221b0f}.win{border:2px solid #d4a72c;border-radius:12px;padding:12px 14px;margin:10px 0 6px;background:#221b0f}.win b{display:block;font:900 26px "Playfair Display",Georgia,serif;color:#f1c84b;margin:2px 0}.win small{color:var(--mute)}.vh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.vh b{font:900 19px "Playfair Display",Georgia,serif;color:var(--cream)}.vh small{color:var(--mute);flex:1}.vh .note{flex:1;text-align:right}.vl{margin:4px 0}.vl .lab{display:inline-block;width:86px;font-size:10px;color:var(--mute)}.vl small{display:block;margin-left:86px;color:var(--mute);font-style:italic}
 .sc{font:900 20px "Playfair Display",Georgia,serif;color:var(--cream);white-space:nowrap}
 .mjb{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.mjb button{background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font:600 13px Montserrat,Arial,sans-serif;cursor:pointer}
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}.sum div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}.sum b{display:block;font:900 24px "Playfair Display",Georgia,serif;color:var(--cream)}
@@ -236,15 +236,18 @@ async function chargeVotes(){
   if(!$('v-vote').classList.contains('hidden'))renderVotes();
 }
 function renderVotes(){
-  const all=[...COMMON.suspects].sort((a,b)=>a.n.localeCompare(b.n)),V=VOTES||{};
-  const rows=all.map(s=>({s,v:V[s.key]})).sort((a,b)=>(b.v?['q','c','w'].filter(k=>ok(b.v,k)).length:-1)-(a.v?['q','c','w'].filter(k=>ok(a.v,k)).length:-1));
-  const n=Object.keys(V).length,cnt=k=>Object.values(V).filter(v=>ok(v,k)).length;
-  const ln=(v,k,lab,a,b)=>`<div class="vl"><span class="lab">${lab}</span><span class="${ok(v,k)?'y':'n'}">${ok(v,k)?'✓':'✗'}</span> ${esc(v[a]||'—')}${b&&v[b]?`<small>« ${esc(v[b])} »</small>`:''}</div>`;
-  $('v-vote').innerHTML=`<h1>Les votes</h1><p class="note" style="margin-top:6px!important">Mise à jour toutes les 15 secondes. Un vote par joueur jusqu’à la remise à zéro.</p>
-   <div class="sum"><div><b>${n}/${all.length}</b>ont voté</div><div><b>${cnt('q')}</b>ont trouvé le coupable</div><div><b>${Object.values(V).filter(v=>['q','c','w'].every(k=>ok(v,k))).length}</b>sans faute</div></div>
+  const all=[...COMMON.suspects],V=VOTES||{};
+  const sc=v=>['q','c','w'].filter(k=>ok(v,k)).length,hh=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const voted=all.filter(s=>V[s.key]).map(s=>({s,v:V[s.key]})).sort((a,b)=>a.v.at-b.v.at),pas=all.filter(s=>!V[s.key]).sort((a,b)=>a.n.localeCompare(b.n));
+  const justes=voted.filter(r=>sc(r.v)===3&&r.s.key!=='Aude'),win=justes[0];
+  const n=voted.length,cnt=k=>voted.filter(r=>ok(r.v,k)).length;
+  const ln=(v,k,lab,a)=>`<div class="vl"><span class="lab">${lab}</span><span class="${ok(v,k)?'y':'n'}">${ok(v,k)?'✓':'✗'}</span> ${esc(v[a]||'—')}</div>`;
+  $('v-vote').innerHTML=`<h1>Les votes</h1><p class="note" style="margin-top:6px!important">Visible seulement avec le code enquêteurs. Les joueurs ne savent pas s’ils ont raison. Classement par heure de vote, mise à jour toutes les 15 secondes. Le vote d’Aude (la coupable) ne compte pas pour la victoire.</p>
+   <div class="win">${win?`<span class="lab">Gagnant : premier vote juste (qui, comment, pourquoi)</span><b>${plain(win.s.first)}</b><small>à ${hh(win.v.at)}${justes.length>1?` · puis ${justes.slice(1).map(r=>plain(r.s.first)+' ('+hh(r.v.at)+')').join(', ')}`:''}</small>`:`<span class="lab">Gagnant</span><b>Personne pour l’instant</b><small>Aucun vote juste sur les trois questions.</small>`}</div>
+   <div class="sum"><div><b>${n}/${all.length}</b>ont voté</div><div><b>${cnt('q')}</b>ont trouvé le coupable</div><div><b>${justes.length}</b>sans faute</div></div>
    <div class="mjb"><button type="button" id="vref">Actualiser</button><button type="button" id="vraz">${armed?'Confirmer : effacer tous les votes':'Remettre les votes à zéro'}</button></div><p id="vmsg" class="note"></p>
-   ${rows.map(({s,v})=>v?`<div class="vc"><div class="vh"><b>${plain(s.first)}</b><small>${new Date(v.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small><span class="sc">${['q','c','w'].filter(k=>ok(v,k)).length}/3</span></div>${ln(v,'q','Qui','q','')}${ln(v,'c','Comment','c','')}${ln(v,'w','Pourquoi','w','')}</div>`
-     :`<div class="vc off"><div class="vh"><b>${plain(s.first)}</b><span class="note" style="margin:0!important">Pas encore voté</span></div></div>`).join('')}`;
+   ${voted.map(({s,v},i)=>`<div class="vc${win&&v===win.v?' first':''}"><div class="vh"><b>${i+1}. ${plain(s.first)}</b><small>${hh(v.at)}</small><span class="sc">${sc(v)}/3</span></div>${ln(v,'q','Qui','q')}${ln(v,'c','Comment','c')}${ln(v,'w','Pourquoi','w')}</div>`).join('')}
+   ${pas.map(s=>`<div class="vc off"><div class="vh"><b>${plain(s.first)}</b><span class="note" style="margin:0!important">Pas encore voté</span></div></div>`).join('')}`;
   $('vref').onclick=()=>{$('vmsg').textContent='Actualisation…';chargeVotes()};
   $('vraz').onclick=async()=>{if(!armed){armed=true;renderVotes();return}armed=false;
     try{await post({t:'reset'})}catch(e){}VOTES={};renderVotes();setTimeout(chargeVotes,1000)};
