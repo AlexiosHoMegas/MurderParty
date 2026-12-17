@@ -1,15 +1,15 @@
 {
- "at": 1797498152897,
+ "at": 1797498607999,
  "date": "jeudi 17 décembre",
  "enigme": "DORMATTER",
  "fond": "",
- "heure": "14:15",
+ "heure": "14:30",
  "indice": "Sésame, ouvre-toi",
  "mot": "ROTTERDAM",
  "notes": [
   {
    "date": "mercredi 16 décembre",
-   "texte": "Déposer la contribution THT avant le 18 midi.\nRelancer JB sur la v28.\nToast de Noël 13:45.",
+   "texte": "Déposer la contribution THT avant le 18 midi.\nRelancer JB sur la v28.\nToast de Noël 11:45.",
    "titre": "À faire"
   },
   {
@@ -21,12 +21,12 @@
  "notifs": [
   {
    "app": "Messages · Thierry",
-   "heure": "13:49",
+   "heure": "11:49",
    "texte": "Message envoyé. Contenu masqué sur l’écran verrouillé."
   },
   {
    "app": "Répondeur",
-   "heure": "13:38",
+   "heure": "11:38",
    "texte": "3 appels manqués, 3 messages vocaux"
   }
  ],
@@ -64,6 +64,36 @@
  ],
  "threads": [
   {
+   "couleur": "#f2a20c",
+   "msgs": [
+    {
+     "de": "jour",
+     "texte": "Aujourd’hui"
+    },
+    {
+     "de": "eux",
+     "heure": "10:58",
+     "texte": "v28 dans ta boîte. Promis c’est la dernière."
+    },
+    {
+     "de": "moi",
+     "heure": "11:02",
+     "texte": "J’ai trois commentaires."
+    },
+    {
+     "de": "eux",
+     "heure": "11:03",
+     "texte": "…"
+    },
+    {
+     "de": "eux",
+     "heure": "12:47",
+     "texte": "On est tous au resto. Je t’ai gardé une place. Et une v29."
+    }
+   ],
+   "nom": "JB"
+  },
+  {
    "couleur": "#e3263b",
    "msgs": [
     {
@@ -86,7 +116,7 @@
     },
     {
      "de": "moi",
-     "heure": "13:49",
+     "heure": "11:49",
      "statut": "Distribué",
      "texte": "On frappe à ma porte. Je te laisse."
     }
@@ -102,12 +132,12 @@
     },
     {
      "de": "eux",
-     "heure": "13:33",
+     "heure": "11:33",
      "texte": "Je rate le pot, désolé. Gardez-moi du figatelli. Pas toi, je sais, tu es végétarien."
     },
     {
      "de": "eux",
-     "heure": "13:34",
+     "heure": "11:34",
      "texte": "Au fait, le V de Patrick V. Dupont, c’est pour quoi ? Victor ? Valentin ? Verdier ?"
     }
    ],
@@ -122,22 +152,22 @@
     },
     {
      "de": "eux",
-     "heure": "13:08",
+     "heure": "11:08",
      "texte": "Patrick, lis tes mails. La v23 du NDA photocopieur t’attend, avec mon markup sur ton markup."
     },
     {
      "de": "eux",
-     "heure": "13:09",
+     "heure": "11:09",
      "texte": "61 pages, dont 58 en rouge. Réponds avant le pot."
     },
     {
      "de": "moi",
-     "heure": "13:15",
+     "heure": "11:15",
      "texte": "C’est lequel, le bon ?"
     },
     {
      "de": "eux",
-     "heure": "13:24",
+     "heure": "11:24",
      "texte": "Lis tes mails, Patrick. Page 6, entre le « et » et le « ou »."
     }
    ],
@@ -152,11 +182,61 @@
     },
     {
      "de": "eux",
-     "heure": "13:21",
+     "heure": "11:21",
      "texte": "Hey, ne pas le dire à Denis mais j’ai ramené le Sarti ;)"
     }
    ],
    "nom": "Flaure"
+  },
+  {
+   "couleur": "#8a6d3b",
+   "msgs": [
+    {
+     "de": "jour",
+     "texte": "Aujourd’hui"
+    },
+    {
+     "de": "eux",
+     "heure": "10:40",
+     "texte": "Alors, ce pot de Noël ? Embrasse tout le monde de ma part. Enfin, pas Cyril."
+    },
+    {
+     "de": "moi",
+     "heure": "10:44",
+     "texte": "Transmis."
+    },
+    {
+     "de": "eux",
+     "heure": "10:45",
+     "texte": "Et nos mails, tu les as bien effacés ?"
+    },
+    {
+     "de": "moi",
+     "heure": "10:46",
+     "texte": "Mieux que ça. Je les ai archivés."
+    }
+   ],
+   "nom": "Julien"
+  },
+  {
+   "couleur": "#2fbf71",
+   "msgs": [
+    {
+     "de": "jour",
+     "texte": "Aujourd’hui"
+    },
+    {
+     "de": "eux",
+     "heure": "08:30",
+     "texte": "Counting on you for the toast today. Congrats again on Rotterdam!"
+    },
+    {
+     "de": "moi",
+     "heure": "08:41",
+     "texte": "Wouldn’t miss it."
+    }
+   ],
+   "nom": "Astrid"
   },
   {
    "couleur": "#7a5cff",
@@ -182,81 +262,6 @@
     }
    ],
    "nom": "R.V."
-  },
-  {
-   "couleur": "#2fbf71",
-   "msgs": [
-    {
-     "de": "jour",
-     "texte": "Aujourd’hui"
-    },
-    {
-     "de": "eux",
-     "heure": "08:30",
-     "texte": "Counting on you for the toast today. Congrats again on Rotterdam!"
-    },
-    {
-     "de": "moi",
-     "heure": "08:41",
-     "texte": "Wouldn’t miss it."
-    }
-   ],
-   "nom": "Astrid"
-  },
-  {
-   "couleur": "#f2a20c",
-   "msgs": [
-    {
-     "de": "jour",
-     "texte": "Aujourd’hui"
-    },
-    {
-     "de": "eux",
-     "heure": "12:58",
-     "texte": "v28 dans ta boîte. Promis c’est la dernière."
-    },
-    {
-     "de": "moi",
-     "heure": "13:02",
-     "texte": "J’ai trois commentaires."
-    },
-    {
-     "de": "eux",
-     "heure": "13:03",
-     "texte": "…"
-    }
-   ],
-   "nom": "JB"
-  },
-  {
-   "couleur": "#8a6d3b",
-   "msgs": [
-    {
-     "de": "jour",
-     "texte": "Aujourd’hui"
-    },
-    {
-     "de": "eux",
-     "heure": "12:40",
-     "texte": "Alors, ce pot de Noël ? Embrasse tout le monde de ma part. Enfin, pas Cyril."
-    },
-    {
-     "de": "moi",
-     "heure": "12:44",
-     "texte": "Transmis."
-    },
-    {
-     "de": "eux",
-     "heure": "12:45",
-     "texte": "Et nos mails, tu les as bien effacés ?"
-    },
-    {
-     "de": "moi",
-     "heure": "12:46",
-     "texte": "Mieux que ça. Je les ai archivés."
-    }
-   ],
-   "nom": "Julien"
   }
  ],
  "url": "https://alexioshomegas.github.io/MurderParty/",
