@@ -300,7 +300,7 @@ function answer(i,b){if(!qz||qz.wait)return;const me=qz;me.wait=true;const ok=me
 /* répondeur : 3 messages derrière un code à 4 chiffres (carte d'identité de Patrick) */
 const VOIX=[{nom:'Olivier',heure:'17:12',f:'olivier',d:17},{nom:'Fabrice',heure:'17:25',f:'fabrice',d:22},{nom:'Aude',heure:'17:38',f:'aude',d:21}];
 let son=null,sonI=-1,saisie='',essais=0,bloque=0,tic=null;
-const codeRep=()=>String(T.code||'1963');
+const codeRep=()=>String(T.code||'1967');
 function chargeVoix(){for(const v of VOIX)if(!v.url&&!v.p)v.p=fetch(`voix/${v.f}.mp3?v=4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{v.url=URL.createObjectURL(b)}).catch(()=>{v.p=null})}
 function stopSon(){if(son){const a=son;son=null;sonI=-1;a.onended=a.ontimeupdate=a.onerror=null;a.pause()}}
 const mmss=n=>`0:${String(Math.round(n)).padStart(2,'0')}`;
