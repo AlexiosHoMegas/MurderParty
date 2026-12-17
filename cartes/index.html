@@ -4,68 +4,144 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0b1730">
+<meta name="theme-color" content="#0d0b0a">
 <title>Affaire Dupont · Ta carte</title>
 <style>
-:root{--bg:#0b1730;--card:#fffdf8;--ink:#1d2430;--mute:#6b7280;--red:#c8102e;--navy:#1c345c;--line:#e5e0d6}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
-button,input{font:inherit}
-.wrap{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 40px}
+@font-face{font-family:"Source Serif 4";src:url(assets/fonts/serif.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url(assets/fonts/serif-italic.woff2) format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(assets/fonts/playfair.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+@font-face{font-family:Montserrat;src:url(assets/fonts/montserrat.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{--bg:#0d0b0a;--cream:#efe6d2;--text:#e6dcc7;--line:#5a5246;--mute:#958c7b;--red:#c8402f;--redt:#e2614d;--box:rgba(120,25,18,.22)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--text);font:17px/1.55 "Source Serif 4",Georgia,serif;-webkit-text-size-adjust:100%;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#0d0b0a url(assets/fond.jpg) center/cover no-repeat;opacity:.9}
+button,input{font:inherit;color:inherit}
 .hidden{display:none!important}
+.lab{font:700 12px/1.2 Montserrat,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+
 /* écran du code */
-#gate{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;padding:24px}
-#gate .tag{font:700 13px/1 system-ui,sans-serif;letter-spacing:.2em;color:#ffb4b4;text-transform:uppercase}
-#gate h1{font-size:34px;margin:10px 0 4px}
-#gate p{color:#c9d3e6;margin:0 0 26px}
-#code{width:220px;text-align:center;font:700 40px/1 ui-monospace,Menlo,monospace;letter-spacing:.35em;padding:14px 0 14px .35em;border-radius:14px;border:0;background:#fff;color:var(--ink)}
-#go{margin-top:16px;width:220px;min-height:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font:700 18px system-ui,sans-serif}
-#err{min-height:24px;margin-top:12px;color:#ffb4b4;font:15px system-ui,sans-serif}
-/* carte */
-header{display:flex;align-items:center;justify-content:space-between;color:#fff;margin-bottom:12px}
-header b{font-size:22px}
-header button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:10px;padding:6px 10px;font:14px system-ui,sans-serif}
-nav{display:flex;gap:6px;margin-bottom:14px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
-nav button{flex:1;min-height:44px;border:0;border-radius:12px;background:#1d2c4f;color:#c9d3e6;font:600 15px system-ui,sans-serif}
-nav button.on{background:#fff;color:var(--navy)}
-.sheet{background:var(--card);border-radius:16px;padding:22px 20px;box-shadow:0 10px 30px #0005}
-.sheet h1{font-size:28px;margin:0 0 6px;color:var(--navy)}
-.sheet h2{font-size:19px;color:var(--navy);border-bottom:1px solid var(--line);padding-bottom:6px;margin:26px 0 10px}
-.sheet h2:first-of-type{margin-top:6px}
-.sheet ul,.sheet ol{padding-left:20px}
-.sheet li{margin:8px 0}
-.sheet table{border-collapse:collapse;width:100%;font-size:15px;display:block;overflow-x:auto}
-.sheet th,.sheet td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
-.sheet th{background:#f1ede4}
-.plan{width:100%;border-radius:10px;border:1px solid var(--line)}
-.secret{display:inline-block;font:700 12px/1 system-ui,sans-serif;letter-spacing:.15em;color:var(--red);border:2px solid var(--red);border-radius:6px;padding:5px 8px;margin-bottom:12px}
-.letter img{width:100%;display:block;border-radius:8px;margin:0 0 14px;box-shadow:0 4px 14px #0003}
-.note{font:14px/1.4 system-ui,sans-serif;color:var(--mute);margin-top:10px}
+#gate{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(24px,env(safe-area-inset-top)) 20px 32px;text-align:center}
+#gate .logo{width:min(100%,440px);height:auto;border-radius:10px;box-shadow:0 14px 40px #000a;display:block}
+#gate p{margin:0;max-width:30ch;color:var(--text)}
+#code{width:230px;text-align:center;font:700 40px/1 ui-monospace,Menlo,monospace;letter-spacing:.35em;padding:14px 0 14px .35em;border-radius:12px;border:2px solid var(--cream);background:#f6efde;color:#1a1410}
+#go{width:230px;min-height:54px;border:0;border-radius:12px;background:var(--red);color:#fff;font:700 15px Montserrat,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+#go:disabled{opacity:.6}
+#err{min-height:24px;color:var(--redt);font:600 15px Montserrat,Arial,sans-serif}
+
+/* coque */
+.wrap{max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 48px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+header .t{flex:1}
+header .t b{display:block;font:900 22px/1.1 "Playfair Display",Georgia,serif;color:var(--cream)}
+header .t span{color:var(--mute)}
+header button{background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 10px;font:600 13px Montserrat,Arial,sans-serif;cursor:pointer}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:3;padding:8px 0 10px;background:linear-gradient(#0d0b0a 82%,#0d0b0a00)}
+nav button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:#16120f;color:var(--mute);font:700 12px/1.1 Montserrat,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:4px}
+nav button.on{background:var(--cream);color:#1a1410;border-color:var(--cream)}
+.sheet{background:rgba(14,11,10,.88);border:1px solid #3a332b;border-radius:14px;padding:22px 18px 26px;box-shadow:0 12px 34px #000a;position:relative;overflow:hidden}
+.sheet h1{font:900 28px/1.1 "Playfair Display",Georgia,serif;color:var(--cream);margin:0}
+.sec{margin-top:22px}
+.sec>.lab{display:flex;align-items:center;gap:10px;color:var(--cream);margin-bottom:10px}
+.sec>.lab::after{content:"";flex:1;border-top:1px solid var(--line)}
+.sheet p{margin:0 0 10px}
+.note{font-size:14px;color:var(--mute);margin-top:18px!important}
+
+/* ma carte */
+.stamprow{text-align:right;margin:-6px -2px 6px}.stamp{display:inline-block;transform:rotate(-5deg);border:2px solid var(--red);color:var(--redt);padding:5px 9px;border-radius:4px;font:700 11px Montserrat,Arial,sans-serif;letter-spacing:.2em}
+.me{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:center;padding-right:4px}
+.frame{background:var(--cream);padding:4px;border-radius:3px;box-shadow:0 0 0 1px #0d0b0a,0 0 0 2px var(--cream)}
+.frame img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.me .lab{color:var(--mute);margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags span{border:1px solid var(--cream);color:var(--cream);padding:3px 7px;font:700 10.5px Montserrat,Arial,sans-serif;letter-spacing:.16em}
+.tags span.r{border-color:var(--red);color:var(--redt)}
+.secret{border:1px solid var(--red);background:var(--box);border-radius:4px;padding:14px 14px 4px}
+.secret .lab{color:var(--redt);margin-bottom:8px;display:block}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;margin:0 0 10px}
+ol.steps li::before{content:counter(s);width:24px;height:24px;border:1.5px solid var(--cream);border-radius:50%;display:grid;place-items:center;font:700 12px Montserrat,Arial,sans-serif;color:var(--cream);margin-top:2px}
+.alibi b{font-weight:600}
+.an{font-weight:600;color:var(--redt)}.an.ok{color:var(--cream)}
+.obj{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-weight:600}
+.obj::before{content:"";width:16px;height:16px;border:1.5px solid var(--cream);margin-top:5px}
+ul.jeu{list-style:none;margin:0;padding:0}
+ul.jeu li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;margin-bottom:8px}
+ul.jeu li::before{content:"◆";color:var(--cream);font-size:11px;margin-top:5px}
+
+/* suspects */
+.intro{color:var(--mute);margin:2px 4px 14px}
+.cards{display:grid;gap:14px}
+.card{background:rgba(14,11,10,.9);border:1px solid #3a332b;border-radius:12px;padding:16px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 16px;box-shadow:0 8px 24px #0009;position:relative}
+.card.mine{border-color:var(--cream)}
+.card .frame{align-self:start}.card .who{align-self:center}
+.card .st{display:inline-block;border:3px double var(--red);color:var(--redt);padding:2px 7px;font:700 10px/1.3 Montserrat,Arial,sans-serif;letter-spacing:.14em;transform:rotate(-3deg);margin-bottom:8px;text-align:center}
+.card .st small{display:block;font-size:13px;letter-spacing:.1em}
+.card .f{margin-top:6px}
+.card .f .lab{font-size:10px;color:var(--mute);display:block}
+.card .nm{font:900 21px/1.1 "Playfair Display",Georgia,serif;color:var(--cream);text-transform:uppercase}
+.card .pn{font:700 18px/1.15 "Playfair Display",Georgia,serif;color:var(--cream)}
+.card .fn{font-size:15px;line-height:1.3}
+.card .q{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.card .q .lab{font-size:10px;color:var(--mute);display:block;margin-bottom:4px}
+.card .q p{font-style:italic;margin:0;text-wrap:pretty}
+.card .you{position:absolute;left:22px;top:22px;z-index:1;font:700 10px Montserrat,Arial,sans-serif;letter-spacing:.16em;color:#1a1410;background:var(--cream);padding:3px 7px;border-radius:3px}
+
+/* Patrick */
+#pat h2{display:flex;align-items:center;gap:10px;font:700 12px/1.2 Montserrat,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--cream);margin:24px 0 10px}
+#pat h2::after{content:"";flex:1;border-top:1px solid var(--line)}
+#pat ul,#pat ol{padding-left:20px;margin:0 0 10px}
+#pat li{margin:6px 0}
+#pat .plan{width:100%;border-radius:8px;border:1px solid var(--line);background:#fff}
+#pat em{color:var(--mute)}
+.letter a{display:block}
+nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:10.5px;letter-spacing:.02em}
+.ch{display:grid;gap:8px}.ch label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#16120f;cursor:pointer}
+.ch label:has(input:checked){border-color:var(--cream);background:#2a2219}
+.ch input{width:18px;height:18px;accent-color:var(--red)}
+.vt{width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#16120f;color:var(--text)}
+#vgo{width:100%;min-height:54px;margin-top:22px;border:0;border-radius:12px;background:var(--red);color:#fff;font:700 15px Montserrat,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+#vgo:disabled{opacity:.6}
+#vst{margin-top:12px;font:600 15px Montserrat,Arial,sans-serif;color:var(--cream)}
+.vtab{width:100%;border-collapse:collapse;font-size:15px}.vtab th,.vtab td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
+.vtab th{font:700 11px Montserrat,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.vtab td small{display:block;color:var(--mute);font-style:italic}
+.y{color:#8fd19e;font-weight:700}.n{color:var(--redt);font-weight:700}
+.vc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#16120f}.vc.off{opacity:.6}.vh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.vh b{font:900 19px "Playfair Display",Georgia,serif;color:var(--cream)}.vh small{color:var(--mute);flex:1}.vh .note{flex:1;text-align:right}.vl{margin:4px 0}.vl .lab{display:inline-block;width:86px;font-size:10px;color:var(--mute)}.vl small{display:block;margin-left:86px;color:var(--mute);font-style:italic}
+.sc{font:900 20px "Playfair Display",Georgia,serif;color:var(--cream);white-space:nowrap}
+.mjb{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.mjb button{background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 12px;font:600 13px Montserrat,Arial,sans-serif;cursor:pointer}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}.sum div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}.sum b{display:block;font:900 24px "Playfair Display",Georgia,serif;color:var(--cream)}
+.mjcard{margin-top:26px;padding-top:6px;border-top:2px solid var(--red)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.jump a{border:1px solid var(--line);border-radius:8px;padding:5px 9px;color:var(--cream);text-decoration:none;font:600 13px Montserrat,Arial,sans-serif}
+.letter img{width:100%;display:block;border-radius:6px;margin:0 0 14px;box-shadow:0 4px 18px #000a}
 </style>
 </head>
 <body>
 <section id="gate">
-  <span class="tag">Confidentiel</span>
-  <h1>Affaire Patrick V. Dupont</h1>
+  <img class="logo" src="assets/logo.jpg" alt="Affaire Patrick V. Dupont, Hy2gen, 17 décembre 2026 : logo à la craie et ruban de scène de crime" width="1000" height="635">
   <p>Entre ton code à 4 chiffres pour ouvrir ta carte.</p>
   <form id="f" autocomplete="off">
     <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Code à 4 chiffres" placeholder="····">
-    <br><button id="go" type="submit">Ouvrir ma carte</button>
   </form>
+  <button id="go" type="submit" form="f">Ouvrir ma carte</button>
   <div id="err" role="alert"></div>
 </section>
 
 <div id="main" class="wrap hidden">
-  <header><b id="who"></b><button id="out" type="button">Changer de joueur</button></header>
+  <header><div class="t"><b>Affaire Dupont</b><span id="who"></span></div><button id="out" type="button">Changer de joueur</button></header>
   <nav>
-    <button type="button" data-v="moi" class="on">Ma carte</button>
+    <button type="button" data-v="moi" class="on" id="nmoi">Ma carte</button>
+    <button type="button" data-v="suspects">Suspects</button>
     <button type="button" data-v="patrick">Patrick</button>
     <button type="button" data-v="lettre">La lettre</button>
+    <button type="button" data-v="vote" id="nvote">Voter</button>
   </nav>
-  <article id="v-moi" class="sheet"><span class="secret">Strictement personnel</span><h1 id="nm"></h1><div id="mine"></div>
-    <p class="note">Ne montre ta carte à personne. Tu peux mentir sur ce qu'elle contient.</p></article>
+  <article id="v-moi" class="sheet"></article>
+  <section id="v-suspects" class="hidden"><p class="intro">Les 9 suspects, tels que tout le monde les connaît. Le reste, c'est à vous de le découvrir.</p><div class="cards" id="cards"></div></section>
+  <article id="v-vote" class="sheet hidden"></article>
   <article id="v-patrick" class="sheet hidden"><h1>Patrick V. Dupont</h1><div id="pat"></div></article>
-  <article id="v-lettre" class="sheet hidden letter"><h1>La lettre de Patrick</h1><p class="note">Pièce n° 1, trouvée dans son bureau. Touchez une page pour l'agrandir.</p>
+  <article id="v-lettre" class="sheet hidden letter"><h1>La lettre de Patrick</h1><p class="note" style="margin-top:6px!important">Pièce n° 1, trouvée dans son bureau. Touchez une page pour l'agrandir.</p>
     <a href="lettre-1.jpg" target="_blank"><img src="lettre-1.jpg" alt="Lettre de Patrick, page 1"></a>
     <a href="lettre-2.jpg" target="_blank"><img src="lettre-2.jpg" alt="Lettre de Patrick, page 2"></a></article>
 </div>
@@ -74,7 +150,7 @@ nav button.on{background:#fff;color:var(--navy)}
 {
 const $=id=>document.getElementById(id);
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let DATA=null;
+let DATA=null,COMMON=null,ME=null;
 const load=async()=>{if(DATA)return DATA;const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});DATA=await r.json();return DATA};
 async function tryCode(code){
   const d=await load(),enc=new TextEncoder();
@@ -83,17 +159,115 @@ async function tryCode(code){
     try{
       const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(v.s),iterations:d.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
       const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(v.i)},key,b64(v.c));
-      return JSON.parse(new TextDecoder().decode(pt));
+      const card=JSON.parse(new TextDecoder().decode(pt));if(!card.k)continue;
+      const k=await crypto.subtle.importKey('raw',b64(card.k),'AES-GCM',false,['decrypt']);
+      const cp=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.common.i)},k,b64(d.common.c));
+      card.common=JSON.parse(new TextDecoder().decode(cp));
+      return card;
     }catch(e){}
   }
   return null;
 }
+const sec=(label,inner)=>`<div class="sec"><div class="lab">${label}</div>${inner}</div>`;
+function renderMe(m,pub){
+  const steps=m.deroule.map(s=>`<li><span>${s}</span></li>`).join('');
+  return `<div class="stamprow"><span class="stamp">CONFIDENTIEL</span></div>
+  <div class="me"><div class="frame"><img src="${pub.photo}" alt=""></div>
+   <div><div class="lab">Fiche secrète · Suspect ${m.n}</div><h1>${m.first} ${m.last}</h1>
+   <div class="tags">${m.tags.map(([t,r])=>`<span class="${r?'r':''}">${t}</span>`).join('')}</div></div></div>
+  <div class="sec"><div class="secret"><span class="lab">Mon secret</span><p>${m.secret}</p></div></div>
+  ${sec('Ce qui s’est vraiment passé',`<ol class="steps">${steps}</ol>
+     <p class="alibi"><b>Si on me demande où j’étais :</b> <em>« ${m.alibi} »</em></p>
+     <p class="an ${m.alibi_ok?'ok':''}">${m.alibi_note}</p>`)}
+  ${sec('Mon objectif',`<p class="obj"><span>${m.obj}</span></p>`)}
+  ${sec('Comment je joue',`<ul class="jeu">${m.jeu.map(j=>`<li><span>${j}</span></li>`).join('')}</ul>`)}
+  ${sec(m.trahir_titre,`<p>${m.trahir}</p>`)}
+  <p class="note">Ne montre ta carte à personne. Tu peux mentir sur ce qu’elle contient.</p>`;
+}
+function renderCard(s,mine){
+  return `<div class="card${mine?' mine':''}">${mine?'<span class="you">C’EST TOI</span>':''}
+   <div class="frame"><img src="${s.photo}" alt="${s.first} ${s.last}" loading="lazy"></div>
+   <div class="who"><span class="st">MURDER MYSTERY<small>SUSPECT ${s.n}</small></span>
+    <div class="f"><span class="lab">Nom</span><div class="nm">${s.last}</div></div>
+    <div class="f"><span class="lab">Prénom</span><div class="pn">${s.first}</div></div>
+    <div class="f"><span class="lab">Fonction</span><div class="fn">${s.fn}</div></div></div>
+   <div class="q"><span class="lab">Lien avec la victime</span><p>« ${s.lien} »</p></div></div>`;
+}
+/* vote : qui, comment, pourquoi. Envoyé sur un canal ntfy privé (son nom n'est connu qu'avec un code). */
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plain=h=>String(h).replace(/&nbsp;/g,' ').replace(/<[^>]+>/g,'');
+const radios=(n,opts,cur)=>opts.map((o,i)=>`<label><input type="radio" name="${n}" value="${i}" ${String(cur)===String(i)?'checked':''}><span>${esc(o)}</span></label>`).join('');
+const VKEY='mp-vote';
+function renderVote(){
+  const V=COMMON.vote;let last={};try{last=JSON.parse(localStorage.getItem(VKEY+ME.key)||'{}')}catch(e){}
+  const sus=[...COMMON.suspects].sort((a,b)=>a.n.localeCompare(b.n)).map(s=>plain(s.first)+' '+plain(s.last));
+  $('v-vote').innerHTML=`<h1>Votre accusation</h1><p class="note" style="margin-top:6px!important">Un vote par personne. Vous pouvez changer d'avis : seul le dernier vote compte.</p>
+  <form id="vf">${sec('Qui a tué Patrick ?',`<div class="ch">${radios('q',sus,last.qi)}</div>`)}
+  ${sec('Comment ?',`<div class="ch">${radios('c',V.comment,last.ci)}</div><input class="vt" id="vct" maxlength="140" placeholder="Précisez avec vos mots (facultatif)" value="${esc(last.ct||'')}">`)}
+  ${sec('Pourquoi ?',`<div class="ch">${radios('w',V.pourquoi,last.wi)}</div><input class="vt" id="vwt" maxlength="140" placeholder="Précisez avec vos mots (facultatif)" value="${esc(last.wt||'')}">`)}
+  <button id="vgo" type="submit">Envoyer mon vote</button><p id="vst" role="status">${last.at?'Vote envoyé à '+new Date(last.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'. Vous pouvez le modifier.':''}</p></form>`;
+  $('vf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData($('vf'));
+    const qi=f.get('q'),ci=f.get('c'),wi=f.get('w');
+    if(qi===null||(ci===null&&!$('vct').value.trim())||(wi===null&&!$('vwt').value.trim())){$('vst').textContent='Répondez aux trois questions.';return}
+    const v={t:'vote',p:ME.key,nom:plain(ME.first),q:sus[qi],qi,c:ci===null?'':V.comment[ci],ci,ct:$('vct').value.trim(),w:wi===null?'':V.pourquoi[wi],wi,wt:$('vwt').value.trim(),at:Date.now()};
+    $('vgo').disabled=true;$('vst').textContent='Envoi…';
+    try{const r=await fetch('https://ntfy.sh/'+COMMON.topic,{method:'POST',body:JSON.stringify(v)});if(!r.ok)throw 0;
+      try{localStorage.setItem(VKEY+ME.key,JSON.stringify(v))}catch(e){}
+      $('vst').textContent='Vote envoyé. Vous pouvez encore le modifier.'}
+    catch(err){$('vst').textContent='Envoi impossible. Vérifiez la connexion et réessayez.'}
+    $('vgo').disabled=false});
+}
+/* enquêteurs (code 0117) : toutes les cartes et le tableau des votes */
+const ok=(v,k)=>{const V=COMMON.vote;if(k==='q')return /aude/i.test(v.q||'');
+  const txt=((k==='c'?v.c+' '+v.ct:v.w+' '+v.wt)||'').toLowerCase();
+  return (k==='c'?V.motsComment:V.motsPourquoi).some(m=>txt.includes(m))};
+let VOTES=null,RESET=0,armed=false,timer=0;
+async function chargeVotes(){
+  try{const r=await fetch(`https://ntfy.sh/${COMMON.topic}/json?poll=1&since=all`,{cache:'no-store'});const t=await r.text();
+    const msgs=t.split('\n').filter(Boolean).map(l=>{try{const e=JSON.parse(l);return e.event==='message'?JSON.parse(e.message):null}catch(e){return null}}).filter(Boolean);
+    RESET=Math.max(0,...msgs.filter(m=>m.t==='reset').map(m=>m.at));
+    const last={};for(const m of msgs)if(m.t==='vote'&&m.at>RESET&&(!last[m.p]||m.at>last[m.p].at))last[m.p]=m;VOTES=last;
+  }catch(e){VOTES=VOTES||{};$('vmsg')&&($('vmsg').textContent='Lecture impossible pour l’instant. Réessayez.')}
+  if(!$('v-vote').classList.contains('hidden'))renderVotes();
+}
+function renderVotes(){
+  const all=[...COMMON.suspects].sort((a,b)=>a.n.localeCompare(b.n)),V=VOTES||{};
+  const rows=all.map(s=>({s,v:V[s.key]})).sort((a,b)=>(b.v?['q','c','w'].filter(k=>ok(b.v,k)).length:-1)-(a.v?['q','c','w'].filter(k=>ok(a.v,k)).length:-1));
+  const n=Object.keys(V).length,cnt=k=>Object.values(V).filter(v=>ok(v,k)).length;
+  const ln=(v,k,lab,a,b)=>`<div class="vl"><span class="lab">${lab}</span><span class="${ok(v,k)?'y':'n'}">${ok(v,k)?'✓':'✗'}</span> ${esc(v[a]||'—')}${b&&v[b]?`<small>« ${esc(v[b])} »</small>`:''}</div>`;
+  $('v-vote').innerHTML=`<h1>Les votes</h1><p class="note" style="margin-top:6px!important">Mise à jour toutes les 15 secondes. Bonne réponse : Aude, l'aiguille à tricoter, la ligne THT.</p>
+   <div class="sum"><div><b>${n}/${all.length}</b>ont voté</div><div><b>${cnt('q')}</b>ont trouvé Aude</div><div><b>${Object.values(V).filter(v=>['q','c','w'].every(k=>ok(v,k))).length}</b>sans faute</div></div>
+   <div class="mjb"><button type="button" id="vref">Actualiser</button><button type="button" id="vraz">${armed?'Confirmer : effacer tous les votes':'Remettre les votes à zéro'}</button></div><p id="vmsg" class="note"></p>
+   ${rows.map(({s,v})=>v?`<div class="vc"><div class="vh"><b>${plain(s.first)}</b><small>${new Date(v.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small><span class="sc">${['q','c','w'].filter(k=>ok(v,k)).length}/3</span></div>${ln(v,'q','Qui','q','')}${ln(v,'c','Comment','c','ct')}${ln(v,'w','Pourquoi','w','wt')}</div>`
+     :`<div class="vc off"><div class="vh"><b>${plain(s.first)}</b><span class="note" style="margin:0!important">Pas encore voté</span></div></div>`).join('')}`;
+  $('vref').onclick=()=>{$('vmsg').textContent='Actualisation…';chargeVotes()};
+  $('vraz').onclick=async()=>{if(!armed){armed=true;renderVotes();return}armed=false;
+    try{await fetch('https://ntfy.sh/'+COMMON.topic,{method:'POST',body:JSON.stringify({t:'reset',at:Date.now()})})}catch(e){}VOTES={};renderVotes();setTimeout(chargeVotes,2500)};
+}
+function showMJ(card){
+  ME=null;COMMON=card.common;const pubs=COMMON.suspects;
+  $('who').textContent='Enquêteurs · accès complet';$('nmoi').textContent='Cartes';$('nvote').textContent='Votes';
+  const list=[...card.all].sort((a,b)=>a.n.localeCompare(b.n));
+  $('v-moi').innerHTML=`<h1>Toutes les cartes</h1><div class="jump">${list.map(m=>`<a href="#mj-${m.key}">${plain(m.first)} · ${esc(card.codes[m.key]||'')}</a>`).join('')}</div>`+
+    list.map(m=>`<div class="mjcard" id="mj-${m.key}"><p class="lab" style="color:var(--mute)">Code ${esc(card.codes[m.key]||'')}</p>${renderMe(m,pubs.find(s=>s.key===m.key))}</div>`).join('');
+  $('cards').innerHTML=[...pubs].sort((a,b)=>a.n.localeCompare(b.n)).map(s=>renderCard(s,false)).join('');
+  $('pat').innerHTML=COMMON.patrick;
+  $('gate').classList.add('hidden');$('main').classList.remove('hidden');view('vote');
+  clearInterval(timer);chargeVotes();timer=setInterval(chargeVotes,15000);
+}
 function show(card){
-  $('who').textContent=card.nom;$('nm').textContent=card.nom;$('mine').innerHTML=card.html;$('pat').innerHTML=DATA.patrick;
-  $('gate').classList.add('hidden');$('main').classList.remove('hidden');view('moi');window.scrollTo(0,0);
+  if(card.mj)return showMJ(card);
+  $('nmoi').textContent='Ma carte';$('nvote').textContent='Voter';clearInterval(timer);
+  ME=card.me;COMMON=card.common;
+  const pub=COMMON.suspects.find(s=>s.key===ME.key);
+  $('who').textContent=ME.first.replace(/&nbsp;| /g,' ')+' · suspect '+ME.n;
+  $('v-moi').innerHTML=renderMe(ME,pub);
+  $('cards').innerHTML=[...COMMON.suspects].sort((a,b)=>a.n.localeCompare(b.n)).map(s=>renderCard(s,s.key===ME.key)).join('');
+  $('pat').innerHTML=COMMON.patrick;renderVote();
+  $('gate').classList.add('hidden');$('main').classList.remove('hidden');view('moi');
 }
 function view(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  ['moi','patrick','lettre'].forEach(k=>$('v-'+k).classList.toggle('hidden',k!==v));window.scrollTo(0,0)}
+  if(v==='vote'&&!ME&&COMMON)renderVotes();['moi','suspects','patrick','lettre','vote'].forEach(k=>$('v-'+k).classList.toggle('hidden',k!==v));window.scrollTo(0,0)}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)view(b.dataset.v)});
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();const c=$('code').value.replace(/\D/g,'');
@@ -104,7 +278,7 @@ $('f').addEventListener('submit',async e=>{
   if(!card){$('err').textContent='Code inconnu. Vérifie ton papier.';$('code').select();return}
   $('err').textContent='';try{localStorage.setItem('mp-code',c)}catch(e){}show(card);
 });
-$('out').addEventListener('click',()=>{try{localStorage.removeItem('mp-code')}catch(e){}$('code').value='';$('main').classList.add('hidden');$('gate').classList.remove('hidden');$('code').focus()});
+$('out').addEventListener('click',()=>{clearInterval(timer);try{localStorage.removeItem('mp-code')}catch(e){}$('code').value='';$('main').classList.add('hidden');$('gate').classList.remove('hidden');window.scrollTo(0,0);$('code').focus()});
 /* le téléphone se souvient du code : réouverture directe */
 (async()=>{let c=null;try{c=localStorage.getItem('mp-code')}catch(e){}if(c){const card=await tryCode(c).catch(()=>null);if(card){show(card);return}}})();
 }
