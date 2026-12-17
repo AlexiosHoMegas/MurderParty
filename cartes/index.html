@@ -193,7 +193,9 @@ function renderCard(s,mine){
     <div class="f"><span class="lab">Fonction</span><div class="fn">${s.fn}</div></div></div>
    <div class="q"><span class="lab">Lien avec la victime</span><p>« ${s.lien} »</p></div></div>`;
 }
-/* vote : qui, comment, pourquoi. Envoyé sur un canal ntfy privé (son nom n'est connu qu'avec un code). */
+/* vote : qui, comment, pourquoi. Envoyé au service de vote (salle privée, son nom n'est connu qu'avec un code). */
+const API=()=>'https://affaire-dupont-votes.netlify.app/api/votes?room='+COMMON.topic;
+const post=o=>fetch(API(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const plain=h=>String(h).replace(/&nbsp;/g,' ').replace(/<[^>]+>/g,'');
 const radios=(n,opts,cur)=>opts.map((o,i)=>`<label><input type="radio" name="${n}" value="${i}" ${String(cur)===String(i)?'checked':''}><span>${esc(o)}</span></label>`).join('');
@@ -211,10 +213,10 @@ function renderVote(){
     if(!q||!c||!w){$('vst').textContent='Répondez aux trois questions.';return}
     const v={t:'vote',p:ME.key,nom:plain(ME.first),q,c,w,at:Date.now()};
     $('vgo').disabled=true;$('vst').textContent='Envoi…';
-    try{const r=await fetch('https://ntfy.sh/'+COMMON.topic,{method:'POST',body:JSON.stringify(v)});if(!r.ok)throw 0;
+    try{const r=await post(v);if(!r.ok)throw new Error('HTTP '+r.status);
       try{localStorage.setItem(VKEY+ME.key,JSON.stringify(v))}catch(e){}
       $('vst').textContent='Vote envoyé. Vous pouvez encore le modifier.'}
-    catch(err){$('vst').textContent='Envoi impossible. Vérifiez la connexion et réessayez.'}
+    catch(err){$('vst').textContent='Envoi impossible ('+(err&&err.message||'réseau')+'). Réessayez dans un instant.'}
     $('vgo').disabled=false});
 }
 /* enquêteurs (code 0117) : toutes les cartes et le tableau des votes */
@@ -223,10 +225,8 @@ const ok=(v,k)=>{const V=COMMON.vote,txt=sansAcc(k==='q'?v.q:k==='c'?[v.c,v.ct].
   return (k==='q'?['aude','humbert']:k==='c'?V.motsComment:V.motsPourquoi).some(m=>txt.includes(sansAcc(m)))};
 let VOTES=null,RESET=0,armed=false,timer=0;
 async function chargeVotes(){
-  try{const r=await fetch(`https://ntfy.sh/${COMMON.topic}/json?poll=1&since=all`,{cache:'no-store'});const t=await r.text();
-    const msgs=t.split('\n').filter(Boolean).map(l=>{try{const e=JSON.parse(l);return e.event==='message'?JSON.parse(e.message):null}catch(e){return null}}).filter(Boolean);
-    RESET=Math.max(0,...msgs.filter(m=>m.t==='reset').map(m=>m.at));
-    const last={};for(const m of msgs)if(m.t==='vote'&&m.at>RESET&&(!last[m.p]||m.at>last[m.p].at))last[m.p]=m;VOTES=last;
+  try{const r=await fetch(API(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+    RESET=d.reset||0;const last={};for(const m of d.votes||[])last[m.p]=m;VOTES=last;$('vmsg')&&($('vmsg').textContent='');
   }catch(e){VOTES=VOTES||{};$('vmsg')&&($('vmsg').textContent='Lecture impossible pour l’instant. Réessayez.')}
   if(!$('v-vote').classList.contains('hidden'))renderVotes();
 }
@@ -242,7 +242,7 @@ function renderVotes(){
      :`<div class="vc off"><div class="vh"><b>${plain(s.first)}</b><span class="note" style="margin:0!important">Pas encore voté</span></div></div>`).join('')}`;
   $('vref').onclick=()=>{$('vmsg').textContent='Actualisation…';chargeVotes()};
   $('vraz').onclick=async()=>{if(!armed){armed=true;renderVotes();return}armed=false;
-    try{await fetch('https://ntfy.sh/'+COMMON.topic,{method:'POST',body:JSON.stringify({t:'reset',at:Date.now()})})}catch(e){}VOTES={};renderVotes();setTimeout(chargeVotes,2500)};
+    try{await post({t:'reset'})}catch(e){}VOTES={};renderVotes();setTimeout(chargeVotes,1000)};
 }
 function showMJ(card){
   ME=null;COMMON=card.common;const pubs=COMMON.suspects;
