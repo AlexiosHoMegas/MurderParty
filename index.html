@@ -151,6 +151,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .jf{min-height:26px;margin:6px 0;text-align:center;font-size:18px;font-weight:600}
 .jx{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;font-size:17px}.jx p{margin:0;max-width:30ch}.jt{font-size:28px;font-weight:700}
 .jb{margin-top:16px;min-height:50px;padding:0 30px;border:0;border-radius:25px;background:var(--red);color:#fff;font-weight:700}
+.jb.sec{background:transparent;border:2px solid #4a5d92;color:#dfe8ff}
 .gbox{flex:1;min-height:0;position:relative;overflow:hidden}.gbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .gsc{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:2px 16px;border-radius:20px;background:rgba(5,8,15,.78);white-space:nowrap;font-size:26px;font-weight:700;pointer-events:none;font-variant-numeric:tabular-nums}
 .gmsg{position:absolute;left:24px;right:24px;bottom:22%;padding:12px 16px;border-radius:14px;background:rgba(5,8,15,.82);text-align:center;font-size:17px;pointer-events:none}
@@ -292,19 +293,19 @@ try{P={...P,...JSON.parse(localStorage.getItem(CLE)||'{}')}}catch(e){}
 const saveP=()=>{try{localStorage.setItem(CLE,JSON.stringify(P))}catch(e){}};
 function resetJeu(){stopGame();P={...P0,ec:[]};krach=0;stopSon();essais=0;bloque=0;saisie='';qz=null;defaites=0;deck=[];deckT=[];try{localStorage.removeItem(CLE)}catch(e){}}
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function nextQ(){const last=qz.ok===SERIE-1;if(last){if(!deckT.length)deckT=mix(TRICOT);qz.q=deckT.pop()}else{if(!deck.length)deck=mix(QUIZ);qz.q=deck.pop()}qz.opts=mix(qz.q[1]);qz.wait=false}
+/* une épreuve réussie reste jouable : quiz et flamant passent alors en mode sans limite, avec un record */
+function nextQ(){if(qz.libre){if(!deck.length)deck=mix([...QUIZ,...TRICOT]);qz.q=deck.pop();qz.opts=mix(qz.q[1]);qz.wait=false;return}const last=qz.ok===SERIE-1;if(last){if(!deckT.length)deckT=mix(TRICOT);qz.q=deckT.pop()}else{if(!deck.length)deck=mix(QUIZ);qz.q=deck.pop()}qz.opts=mix(qz.q[1]);qz.wait=false}
 /* trois épreuves, dans n'importe quel ordre : le mandat arrive quand les trois sont réussies */
 const EPR=[['quiz','quiz','Quiz'],['flap','flamant','Floppy Flamant'],['bourse','bourse','Bourse']];
 const reste=()=>EPR.filter(e=>!P[e[0]]);
 function reussi(k,t){P[k]=true;if(!reste().length)P.mandat=true;saveP();bilan(k,t)}
 function bilan(k,t){const r=reste(),e=EPR.find(x=>x[0]===k);stopGame();qz=null;if(!r.length){mandat();return}
- $('app').innerHTML=bar(e[2],'home')+`<div class="scr jx"><p class="jt">${t||'Épreuve réussie'}</p><p>${3-r.length} épreuve${r.length<2?'s':''} sur 3. Pour obtenir le mandat, il reste :</p>${r.map(x=>`<button class="jb" data-go="${x[1]}">${x[2]}</button>`).join('')}</div>`}
-function quiz(){if(P.quiz){bilan('quiz',`${SERIE} sur ${SERIE}`);return}
- qz={ok:0};nextQ();showQ()}
-function showQ(){$('app').innerHTML=bar('Quiz','home','quiz')+`<div class="scr"><div class="dots" aria-label="${qz.ok} bonnes réponses sur ${SERIE}">${Array.from({length:SERIE},(_,i)=>`<i class="${i<qz.ok?'on':''}"></i>`).join('')}</div><p class="jr">${SERIE} bonnes réponses d’affilée. Une erreur, et on repart de zéro.</p><h2 class="jq">${esc(qz.q[0])}</h2>${qz.opts.map((o,i)=>`<button class="jo" data-q="${i}">${esc(o)}</button>`).join('')}<p class="jf" id="jf" aria-live="polite"></p></div>`}
+ $('app').innerHTML=bar(e[2],'home')+`<div class="scr jx"><p class="jt">${t||'Épreuve réussie'}</p><p>${3-r.length} épreuve${r.length<2?'s':''} sur 3. Pour obtenir le mandat, il reste :</p>${r.map(x=>`<button class="jb" data-go="${x[1]}">${x[2]}</button>`).join('')}<button class="jb sec" data-go="${e[1]}">Rejouer</button></div>`}
+function quiz(){qz={ok:0,libre:P.quiz};nextQ();showQ()}
+function showQ(){$('app').innerHTML=bar('Quiz','home','quiz')+`<div class="scr">${qz.libre?`<p class="jt">Série : ${qz.ok}</p><p class="jr">Sans limite. Record : ${P.rq||0}.</p>`:`<div class="dots" aria-label="${qz.ok} bonnes réponses sur ${SERIE}">${Array.from({length:SERIE},(_,i)=>`<i class="${i<qz.ok?'on':''}"></i>`).join('')}</div><p class="jr">${SERIE} bonnes réponses d’affilée. Une erreur, et on repart de zéro.</p>`}<h2 class="jq">${esc(qz.q[0])}</h2>${qz.opts.map((o,i)=>`<button class="jo" data-q="${i}">${esc(o)}</button>`).join('')}<p class="jf" id="jf" aria-live="polite"></p></div>`}
 function answer(i,b){if(!qz||qz.wait)return;const me=qz;me.wait=true;const ok=me.opts[i]===me.q[1][0];b.classList.add(ok?'good':'badq');
- if(ok){me.ok++;$('jf').textContent=me.ok===SERIE?'Gagné !':'Exact.';setTimeout(()=>{if(qz!==me||!$('jf'))return;if(me.ok===SERIE)reussi('quiz',`${SERIE} sur ${SERIE}`);else{nextQ();showQ()}},800)}
- else{$('jf').textContent=me.ok?`Raté. Série perdue à ${me.ok} sur ${SERIE}.`:'Raté.';setTimeout(()=>{if(qz!==me||!$('jf'))return;me.ok=0;nextQ();showQ()},1800)}}
+ if(ok){me.ok++;const fini=!me.libre&&me.ok===SERIE;if(me.libre&&me.ok>(P.rq||0)){P.rq=me.ok;saveP()}$('jf').textContent=fini?'Gagné !':'Exact.';setTimeout(()=>{if(qz!==me||!$('jf'))return;if(fini)reussi('quiz',`${SERIE} sur ${SERIE}`);else{nextQ();showQ()}},800)}
+ else{$('jf').textContent=me.ok?`Raté. Série perdue à ${me.ok}${me.libre?'':` sur ${SERIE}`}.`:'Raté.';setTimeout(()=>{if(qz!==me||!$('jf'))return;me.ok=0;nextQ();showQ()},1800)}}
 /* répondeur : 3 messages derrière un code à 4 chiffres (carte d'identité de Patrick) */
 const VOIX=[{nom:'Olivier',heure:'11:12',f:'olivier',d:17},{nom:'Fabrice',heure:'11:25',f:'fabrice',d:22},{nom:'Aude',heure:'11:38',f:'aude',d:20}];
 let son=null,sonI=-1,saisie='',essais=0,bloque=0,tic=null;
@@ -349,21 +350,21 @@ function ballon(c){const o=()=>{c.beginPath();c.moveTo(-28,0);c.bezierCurveTo(-2
 function aiguille(c,x,y,a,t){c.save();c.translate(x,y);c.rotate(a);c.lineCap='round';c.lineJoin='round';c.strokeStyle='#e3263b';c.lineWidth=2.5;c.beginPath();c.moveTo(168,0);for(let i=1;i<=14;i++)c.lineTo(168+i*7,Math.sin(i*.9+t*9)*(2+i*.6));c.stroke();
  c.fillStyle='#56647c';c.beginPath();c.moveTo(0,0);c.lineTo(20,-4.2);c.lineTo(164,-4.2);c.lineTo(164,4.2);c.lineTo(20,4.2);c.closePath();c.fill();c.fillStyle='#dfe7f2';c.beginPath();c.moveTo(2,0);c.lineTo(20,-3);c.lineTo(164,-3);c.lineTo(164,1);c.lineTo(20,1);c.closePath();c.fill();
  c.fillStyle='#e3263b';c.beginPath();c.arc(168,0,9,0,7);c.fill();c.fillStyle='#ff9aa6';c.beginPath();c.arc(165,-3,2.6,0,7);c.fill();c.restore()}
-function flamant(){stopGame();
- $('app').innerHTML=bar('Floppy Flamant','home','flamant')+`<div class="gbox"><canvas id="gc" aria-label="Jeu du flamant"></canvas><div class="gsc" id="gsc">0 / ${BUT}</div><div class="gmsg" id="gmsg"></div></div>`;
+function flamant(){stopGame();const libre=P.flap,MAX=libre?Infinity:BUT;
+ $('app').innerHTML=bar('Floppy Flamant','home','flamant')+`<div class="gbox"><canvas id="gc" aria-label="Jeu du flamant"></canvas><div class="gsc" id="gsc"></div><div class="gmsg" id="gmsg"></div></div>`;
  const cv=$('gc'),box=cv.parentElement,W=360,H=Math.max(300,Math.round(W*box.clientHeight/box.clientWidth)),k=Math.min(3,window.devicePixelRatio||1)*box.clientWidth/W;
  cv.width=Math.round(W*k);cv.height=Math.round(H*k);const c=cv.getContext('2d');c.scale(k,k);const SOL=H-40,X=96;
  const ciel=c.createLinearGradient(0,0,0,SOL);ciel.addColorStop(0,'#16234f');ciel.addColorStop(.55,'#4c3f86');ciel.addColorStop(1,'#e58a74');
  const et=Array.from({length:26},(_,i)=>[(i*97)%W,(i*53)%(H*.4),i%3?1:1.6]);
  const g=G={raf:0,st:'pret',y:H*.42,v:0,t:0,sc:0,arbres:[],leurres:[],plumes:[],ai:null,d:0,fin:0,H,SOL,X};if(DEBUG)window.jeu=g;
  const msg=t=>{const m=$('gmsg');if(m){m.textContent=t;m.classList.toggle('hidden',!t)}};
- const score=()=>{const s=$('gsc');if(s)s.textContent=`${g.sc} / ${BUT}`};
+ const score=()=>{const s=$('gsc');if(s)s.textContent=libre?`${g.sc}`:`${g.sc} / ${BUT}`};
  /* à partir du 8e sapin, le passage monte et descend ; il s'élargit tous les 5 échecs */
- const vit=()=>140+g.sc*5.5,trou=n=>Math.max(118,156-n*2.6)+Math.min(54,Math.floor(defaites/5)*9),AMP=16,MOB=7;
+ const vit=()=>140+Math.min(30,g.sc)*5.5,trou=n=>Math.max(118,156-n*2.6)+Math.min(54,Math.floor(defaites/5)*9),AMP=16,MOB=7;
  const raz=()=>{g.leurres=[];g.tl=g.t+2.5;g.ai=null;g.plumes=[];g.y=H*.42;g.v=0;g.sc=0;g.arbres=[];g.nb=0;g.c=SOL*.48;score()};
- const pousse=()=>{const L=g.arbres[g.arbres.length-1];if(g.nb>=BUT||(L&&L.x>W+40-205))return;const e=trou(g.nb),m=48+AMP+e/2;g.c=Math.max(m,Math.min(SOL-m,g.c+(Math.random()*2-1)*125));g.arbres.push({x:L?L.x+205:W+60,c:g.c,e,mob:g.nb>=MOB,ph:Math.random()*6.28,h:g.c-e/2,b:g.c+e/2,ok:false});g.nb++};
+ const pousse=()=>{const L=g.arbres[g.arbres.length-1];if(g.nb>=MAX||(L&&L.x>W+40-205))return;const e=trou(g.nb),m=48+AMP+e/2;g.c=Math.max(m,Math.min(SOL-m,g.c+(Math.random()*2-1)*125));g.arbres.push({x:L?L.x+205:W+60,c:g.c,e,mob:g.nb>=MOB,ph:Math.random()*6.28,h:g.c-e/2,b:g.c+e/2,ok:false});g.nb++};
  const touche=a=>{const dx=Math.abs(a.x-X);for(const o of[-11,0,11]){const r=o?5:11,p=g.y+o;if(p>a.b&&dx<demi(p-a.b)+r)return true;if(p<a.h&&dx<demi(a.h-p)+r)return true}return false};
- const perdu=()=>{g.st='perdu';g.fin=performance.now();defaites++;log(`flamant : perdu à ${g.sc}`);msg(`Perdu à ${g.sc}. Touchez pour rejouer.`)};
+ const perdu=()=>{g.st='perdu';g.fin=performance.now();defaites++;log(`flamant : perdu à ${g.sc}`);if(libre&&g.sc>(P.rf||0)){P.rf=g.sc;saveP()}msg(`Perdu à ${g.sc}. ${libre?`Record : ${P.rf||0}. `:''}Touchez pour rejouer.`)};
  /* distractions : figatelli et ballon passent à droite du flamant, sans jamais l'atteindre ni le toucher */
  const leurre=()=>{const haut=Math.random()<.5,y0=SOL*(.25+Math.random()*.5);g.lk=!g.lk;g.leurres.push({k:g.lk?figatelle:ballon,t:0,n:1.5+Math.random()*.9,a:Math.random()*6.28,w:(Math.random()<.5?-1:1)*(3+Math.random()*5),p:[[W+45,y0],[X+20+Math.random()*60,SOL*(.2+Math.random()*.6)],[X+110+Math.random()*130,haut?-60:SOL+70]],e:1.15+Math.random()*.6});g.tl=g.t+1.8+Math.random()*3};
  const leurres=dt=>{for(const l of g.leurres){l.t+=dt/l.n;l.a+=l.w*dt;const u=l.t,q=1-u,b=i=>q*q*l.p[0][i]+2*u*q*l.p[1][i]+u*u*l.p[2][i];l.x=Math.max(X+82,b(0));l.y=b(1)}g.leurres=g.leurres.filter(l=>l.t<1)};
@@ -377,9 +378,9 @@ function flamant(){stopGame();
   if(g.t-g.t1>.55){g.v+=900*dt;g.y=Math.min(SOL-10,g.y+g.v*dt);g.ai.y=g.y}
   if(g.t-g.t1>2.6)g.st='gagne'};
  const pas=dt=>{g.t+=dt;if(g.st==='calme'||g.st==='pique'){finale(dt);return}if(g.st!=='vol')return;g.v+=1250*dt;g.y+=g.v*dt;if(g.y<12){g.y=12;g.v=Math.max(0,g.v)}
-  if(g.sc>=2&&g.sc<BUT-1&&g.t>g.tl&&g.leurres.length<2)leurre();leurres(dt);const s=vit()*dt;g.d+=s;for(const a of g.arbres){a.x-=s;if(a.mob){const o=AMP*Math.sin(g.t*1.8+a.ph);a.h=a.c+o-a.e/2;a.b=a.c+o+a.e/2}if(!a.ok&&a.x<X-26){a.ok=true;g.sc++;score()}}
+  if(g.sc>=2&&g.sc<MAX-1&&g.t>g.tl&&g.leurres.length<2)leurre();leurres(dt);const s=vit()*dt;g.d+=s;for(const a of g.arbres){a.x-=s;if(a.mob){const o=AMP*Math.sin(g.t*1.8+a.ph);a.h=a.c+o-a.e/2;a.b=a.c+o+a.e/2}if(!a.ok&&a.x<X-26){a.ok=true;g.sc++;score()}}
   g.arbres=g.arbres.filter(a=>a.x>-50);pousse();
-  if(g.sc>=BUT){P.flap=true;if(!reste().length)P.mandat=true;saveP();log('flamant : gagné');g.st='calme';g.t0=g.t;return}
+  if(g.sc>=MAX){P.flap=true;if(!reste().length)P.mandat=true;saveP();log('flamant : gagné');g.st='calme';g.t0=g.t;return}
   if(g.y>SOL-11||g.arbres.some(touche))perdu()};
  const dessin=()=>{c.fillStyle=ciel;c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.75)';for(const[x,y,r]of et){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
   c.fillStyle='#2b2857';c.beginPath();c.moveTo(0,SOL);c.lineTo(0,SOL-60);c.quadraticCurveTo(90,SOL-70,150,SOL-100);c.quadraticCurveTo(230,SOL-130,280,SOL-74);c.lineTo(W,SOL-50);c.lineTo(W,SOL);c.fill();c.fillRect(196,SOL-146,30,34);c.fillRect(220,SOL-174,12,60);
@@ -394,14 +395,13 @@ function flamant(){stopGame();
   if(g.st==='gagne'){reussi('flap','20 sapins et une aiguille');return}
   if(g.st==='pret')g.y=H*.42+Math.sin(g.t*3)*6;dessin();g.raf=requestAnimationFrame(boucle)};
  const tape=e=>{if(e)e.preventDefault();if(G!==g||g.st==='pique'||g.st==='gagne')return;if(g.st==='perdu'){if(performance.now()-g.fin<600)return;raz();g.st='pret'}if(g.st==='pret'){raz();g.st='vol';msg('')}g.v=-365};
- cv.addEventListener('pointerdown',tape);g.tape=tape;raz();msg(`Touchez l’écran pour battre des ailes. ${BUT} sapins à passer.`);g.raf=requestAnimationFrame(boucle)}
+ cv.addEventListener('pointerdown',tape);g.tape=tape;raz();msg(libre?`Sans limite. Record : ${P.rf||0}. Touchez l’écran pour battre des ailes.`:`Touchez l’écran pour battre des ailes. ${BUT} sapins à passer.`);g.raf=requestAnimationFrame(boucle)}
 /* ----- Bourse e-SAF, d'après la double enchère de l'article 24 du PLF 2027 : un organisme achète aux producteurs au moins cher, puis revend au plus offrant. Chiffres et événements inventés. ----- */
 const eur=n=>Math.round(n).toLocaleString('fr-FR').replace(/\s/g,'\u202f');
 const VERT='#22c777',ROUGE='#f0384c',NOUS='#ff86ab',RIV=[['Verso','#5ab8ff'],['Elyse','#ffc53d']];
 let B=null,krach=0;
 const etape=(n,t)=>`<div class="etp"><small>Étape ${n} sur 3</small><h2>${t}</h2></div>`,coutE=m=>2100+45*m;
 function bourse(){stopGame();
- if(P.bourse){bilan('bourse','Marché remporté');return}
  $('app').innerHTML=bar('Bourse','home','bourse')+`<div class="scr bo"><h2>Battez Verso et Elyse</h2>
  <ol class="tuto"><li><svg viewBox="0 0 92 64" aria-hidden="true"><rect y="38" width="92" height="26" fill="rgba(70,140,255,.35)"/><path d="M10 8V28" stroke="#22c777" stroke-width="2"/><rect x="6" y="14" width="8" height="12" fill="#22c777"/><path d="M24 4V20" stroke="#22c777" stroke-width="2"/><rect x="20" y="8" width="8" height="8" fill="#22c777"/><path d="M38 6V28" stroke="#f0384c" stroke-width="2"/><rect x="34" y="10" width="8" height="16" fill="#f0384c"/><path d="M52 22V46" stroke="#f0384c" stroke-width="2"/><rect x="48" y="24" width="8" height="18" fill="#f0384c"/><path d="M66 40V56" stroke="#f0384c" stroke-width="2"/><rect x="62" y="42" width="8" height="9" fill="#f0384c"/><path d="M80 26V50" stroke="#22c777" stroke-width="2"/><rect x="76" y="30" width="8" height="16" fill="#22c777"/><circle cx="66" cy="51" r="6" fill="#fff" stroke="#14203a" stroke-width="2"/></svg><p><b>1. Achetez l’électricité</b>4 fois, dans la zone bleue.</p></li><li><svg viewBox="0 0 92 64" aria-hidden="true"><rect y="30" width="92" height="20" fill="rgba(70,140,255,.45)"/><rect y="50" width="92" height="14" fill="rgba(240,56,76,.5)"/><rect x="8" width="36" height="32" fill="#ff86ab" opacity=".25"/><rect x="8" y="30" width="36" height="13" rx="4" fill="#ff86ab"/><path d="M26 8v14m-6-6 6 7 6-7" fill="none" stroke="#ff86ab" stroke-width="3"/><rect x="52" y="17" width="15" height="13" rx="4" fill="#5ab8ff"/><rect x="71" y="12" width="15" height="13" rx="4" fill="#ffc53d"/></svg><p><b>2. Cassez les prix</b>Votre prix chute : arrêtez-le dans la zone bleue. 2 lots sur 3.</p></li><li><svg viewBox="0 0 92 64" aria-hidden="true"><rect x="4" y="8" width="30" height="11" rx="5" fill="#5ab8ff" opacity=".6"/><rect x="4" y="27" width="82" height="11" rx="5" fill="#ffc53d"/><rect x="4" y="46" width="46" height="11" rx="5" fill="#7bdc9a" opacity=".6"/><circle cx="76" cy="32.5" r="7" fill="#fff" stroke="#14203a" stroke-width="2"/></svg><p><b>3. Revendez au plus offrant</b>Appuyez quand une barre est longue.</p></li></ol>
  <button class="jb" data-b="go">Commencer</button></div>`}
@@ -464,7 +464,7 @@ function ordre(o){if(o==='go'){achats();return}if(o==='mandat'){bilan('bourse','
 /* deuxième enchère : l'organisme revend au plus offrant ; l'écart n'est pas payé par l'État */
 function revente(achat){stopGame();const N=[['Kéro et Fils','#5ab8ff'],['Aéro Canari','#ffc53d'],['Pétroles du Midi','#7bdc9a']];$('app').innerHTML=bar('Bourse','home','bourse')+`<div class="scr bo">${etape(3,'Revendez-le au plus offrant')}<p>Marché gagné à ${eur(achat)} € ! Appuyez quand une barre est longue.</p><div id="rv"></div><button class="jb" data-b="vendu">Adjugé !</button><p class="bn" id="rt"></p></div>`;
  const b=B={raf:0,etat:'vente',t:0},ph=N.map(()=>Math.random()*6.28),pr=i=>2150+b.t*28+520*Math.sin(b.t*(.9+i*.23)+ph[i])+180*Math.sin(b.t*2.3+ph[i]*2);if(DEBUG)window.bour=b;
- b.vendu=()=>{const l=N.map((x,i)=>[pr(i),x[0]]).sort((a,z)=>z[0]-a[0])[0],v=Math.round(l[0]/10)*10;stopGame();P.bourse=true;if(!reste().length)P.mandat=true;saveP();$('app').innerHTML=bar('Bourse','home')+`<div class="scr bo"><h2>Adjugé à ${l[1]}, ${eur(v)} €/t</h2><div class="ct"><div class="mr"><span>Votre e-SAF</span><b>${eur(achat)} €</b></div><div class="mr"><span>Payé par ${l[1]}</span><b>${eur(v)} €</b></div><div class="mr"><span>Écart</span><b>${eur(achat-v)} €</b></div></div><p>Qui paie l’écart ? Pas l’État.</p><p><b>H4 est sauvé. Mais sans la ligne THT, pas d’électricité. Et quelqu’un voulait la bloquer.</b></p><button class="jb" data-b="mandat">${reste().length?'Continuer':'Recevoir le mandat'}</button></div>`};
+ b.vendu=()=>{const l=N.map((x,i)=>[pr(i),x[0]]).sort((a,z)=>z[0]-a[0])[0],v=Math.round(l[0]/10)*10;stopGame();krach=0;P.bourse=true;if(!reste().length)P.mandat=true;saveP();$('app').innerHTML=bar('Bourse','home')+`<div class="scr bo"><h2>Adjugé à ${l[1]}, ${eur(v)} €/t</h2><div class="ct"><div class="mr"><span>Votre e-SAF</span><b>${eur(achat)} €</b></div><div class="mr"><span>Payé par ${l[1]}</span><b>${eur(v)} €</b></div><div class="mr"><span>Écart</span><b>${eur(achat-v)} €</b></div></div><p>Qui paie l’écart ? Pas l’État.</p><p><b>H4 est sauvé. Mais sans la ligne THT, pas d’électricité. Et quelqu’un voulait la bloquer.</b></p><button class="jb" data-b="mandat">${reste().length?'Continuer':'Recevoir le mandat'}</button><button class="jb sec" data-go="bourse">Rejouer</button></div>`};
  let av=0;const boucle=n=>{if(B!==b)return;if(!$('rv')){stopGame();return}b.t+=av?Math.min(.1,(n-av)/1000):0;av=n;const l=N.map((x,i)=>[pr(i),x]),mx=Math.max(...l.map(x=>x[0]));$('rv').innerHTML=l.map(([p,x])=>`<div class="rl${p===mx?' tet':''}"><span>${x[0]}</span><i><u style="width:${Math.max(6,Math.min(100,(p-1300)/18))}%;background:${x[1]}"></u></i><b>${eur(Math.round(p/10)*10)} €</b></div>`).join('');$('rt').textContent=`${Math.max(0,Math.ceil(20-b.t))} s`;if(b.t>=20){b.vendu();return}b.raf=requestAnimationFrame(boucle)};b.raf=requestAnimationFrame(boucle)}
 function mandat(){stopGame();if(!P.mandat)return home();$('app').innerHTML=bar('Mandat','home')+`<div class="scr"><div class="mandat"><small>Jeudi 17 décembre</small><h2>Mandat de perquisition</h2><p><b>Le mandat de perquisition a été obtenu.</b></p><p>Les portes s’ouvrent :</p><ul><li>Bureau d’Olivier</li><li>Bureau de Fabrice</li><li>Bureau d’Aude</li></ul><p>Montrez cet écran à un enquêteur.</p><span class="tampon">Accordé</span></div></div>`}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&son){stopSon();etatVoix()}if(document.hidden&&G&&G.st==='vol'){G.st='pret';const m=$('gmsg');if(m){m.textContent='Pause. Touchez pour recommencer.';m.classList.remove('hidden')}}});
