@@ -100,7 +100,7 @@ nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:10.5px;le
 .ch{display:grid;gap:8px}.ch label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#16120f;cursor:pointer}
 .ch label:has(input:checked){border-color:var(--cream);background:#2a2219}
 .ch input{width:18px;height:18px;accent-color:var(--red)}
-.vt{width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#16120f;color:var(--text)}
+.vt{width:100%;margin-top:0;font-size:17px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#16120f;color:var(--text)}
 #vgo{width:100%;min-height:54px;margin-top:22px;border:0;border-radius:12px;background:var(--red);color:#fff;font:700 15px Montserrat,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
 #vgo:disabled{opacity:.6}
 #vst{margin-top:12px;font:600 15px Montserrat,Arial,sans-serif;color:var(--cream)}
@@ -199,17 +199,17 @@ const plain=h=>String(h).replace(/&nbsp;/g,' ').replace(/<[^>]+>/g,'');
 const radios=(n,opts,cur)=>opts.map((o,i)=>`<label><input type="radio" name="${n}" value="${i}" ${String(cur)===String(i)?'checked':''}><span>${esc(o)}</span></label>`).join('');
 const VKEY='mp-vote';
 function renderVote(){
-  const V=COMMON.vote;let last={};try{last=JSON.parse(localStorage.getItem(VKEY+ME.key)||'{}')}catch(e){}
-  const sus=[...COMMON.suspects].sort((a,b)=>a.n.localeCompare(b.n)).map(s=>plain(s.first)+' '+plain(s.last));
-  $('v-vote').innerHTML=`<h1>Votre accusation</h1><p class="note" style="margin-top:6px!important">Un vote par personne. Vous pouvez changer d'avis : seul le dernier vote compte.</p>
-  <form id="vf">${sec('Qui a tué Patrick ?',`<div class="ch">${radios('q',sus,last.qi)}</div>`)}
-  ${sec('Comment ?',`<div class="ch">${radios('c',V.comment,last.ci)}</div><input class="vt" id="vct" maxlength="140" placeholder="Précisez avec vos mots (facultatif)" value="${esc(last.ct||'')}">`)}
-  ${sec('Pourquoi ?',`<div class="ch">${radios('w',V.pourquoi,last.wi)}</div><input class="vt" id="vwt" maxlength="140" placeholder="Précisez avec vos mots (facultatif)" value="${esc(last.wt||'')}">`)}
+  let last={};try{last=JSON.parse(localStorage.getItem(VKEY+ME.key)||'{}')}catch(e){}
+  const champ=(id,ph,v)=>`<textarea class="vt" id="${id}" rows="2" maxlength="200" placeholder="${ph}">${esc(v||'')}</textarea>`;
+  $('v-vote').innerHTML=`<h1>Votre accusation</h1><p class="note" style="margin-top:6px!important">Écrivez vos réponses avec vos mots. Vous pouvez changer d'avis : seul le dernier vote compte.</p>
+  <form id="vf">${sec('Qui a tué Patrick ?',champ('vq','Le nom du coupable',last.q))}
+  ${sec('Comment ?',champ('vc','L’arme, la façon de faire',last.c))}
+  ${sec('Pourquoi ?',champ('vw','Le mobile',last.w))}
   <button id="vgo" type="submit">Envoyer mon vote</button><p id="vst" role="status">${last.at?'Vote envoyé à '+new Date(last.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'. Vous pouvez le modifier.':''}</p></form>`;
-  $('vf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData($('vf'));
-    const qi=f.get('q'),ci=f.get('c'),wi=f.get('w');
-    if(qi===null||(ci===null&&!$('vct').value.trim())||(wi===null&&!$('vwt').value.trim())){$('vst').textContent='Répondez aux trois questions.';return}
-    const v={t:'vote',p:ME.key,nom:plain(ME.first),q:sus[qi],qi,c:ci===null?'':V.comment[ci],ci,ct:$('vct').value.trim(),w:wi===null?'':V.pourquoi[wi],wi,wt:$('vwt').value.trim(),at:Date.now()};
+  $('vf').addEventListener('submit',async e=>{e.preventDefault();
+    const q=$('vq').value.trim(),c=$('vc').value.trim(),w=$('vw').value.trim();
+    if(!q||!c||!w){$('vst').textContent='Répondez aux trois questions.';return}
+    const v={t:'vote',p:ME.key,nom:plain(ME.first),q,c,w,at:Date.now()};
     $('vgo').disabled=true;$('vst').textContent='Envoi…';
     try{const r=await fetch('https://ntfy.sh/'+COMMON.topic,{method:'POST',body:JSON.stringify(v)});if(!r.ok)throw 0;
       try{localStorage.setItem(VKEY+ME.key,JSON.stringify(v))}catch(e){}
@@ -218,9 +218,9 @@ function renderVote(){
     $('vgo').disabled=false});
 }
 /* enquêteurs (code 0117) : toutes les cartes et le tableau des votes */
-const ok=(v,k)=>{const V=COMMON.vote;if(k==='q')return /aude/i.test(v.q||'');
-  const txt=((k==='c'?v.c+' '+v.ct:v.w+' '+v.wt)||'').toLowerCase();
-  return (k==='c'?V.motsComment:V.motsPourquoi).some(m=>txt.includes(m))};
+const sansAcc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const ok=(v,k)=>{const V=COMMON.vote,txt=sansAcc(k==='q'?v.q:k==='c'?[v.c,v.ct].join(' '):[v.w,v.wt].join(' '));
+  return (k==='q'?['aude','humbert']:k==='c'?V.motsComment:V.motsPourquoi).some(m=>txt.includes(sansAcc(m)))};
 let VOTES=null,RESET=0,armed=false,timer=0;
 async function chargeVotes(){
   try{const r=await fetch(`https://ntfy.sh/${COMMON.topic}/json?poll=1&since=all`,{cache:'no-store'});const t=await r.text();
@@ -235,10 +235,10 @@ function renderVotes(){
   const rows=all.map(s=>({s,v:V[s.key]})).sort((a,b)=>(b.v?['q','c','w'].filter(k=>ok(b.v,k)).length:-1)-(a.v?['q','c','w'].filter(k=>ok(a.v,k)).length:-1));
   const n=Object.keys(V).length,cnt=k=>Object.values(V).filter(v=>ok(v,k)).length;
   const ln=(v,k,lab,a,b)=>`<div class="vl"><span class="lab">${lab}</span><span class="${ok(v,k)?'y':'n'}">${ok(v,k)?'✓':'✗'}</span> ${esc(v[a]||'—')}${b&&v[b]?`<small>« ${esc(v[b])} »</small>`:''}</div>`;
-  $('v-vote').innerHTML=`<h1>Les votes</h1><p class="note" style="margin-top:6px!important">Mise à jour toutes les 15 secondes. Bonne réponse : Aude, l'aiguille à tricoter, la ligne THT.</p>
+  $('v-vote').innerHTML=`<h1>Les votes</h1><p class="note" style="margin-top:6px!important">Mise à jour toutes les 15 secondes. Juste si la réponse contient : Aude ou Humbert ; aiguille ou tricot ; THT, haute tension, ligne, contribution ou pylône.</p>
    <div class="sum"><div><b>${n}/${all.length}</b>ont voté</div><div><b>${cnt('q')}</b>ont trouvé Aude</div><div><b>${Object.values(V).filter(v=>['q','c','w'].every(k=>ok(v,k))).length}</b>sans faute</div></div>
    <div class="mjb"><button type="button" id="vref">Actualiser</button><button type="button" id="vraz">${armed?'Confirmer : effacer tous les votes':'Remettre les votes à zéro'}</button></div><p id="vmsg" class="note"></p>
-   ${rows.map(({s,v})=>v?`<div class="vc"><div class="vh"><b>${plain(s.first)}</b><small>${new Date(v.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small><span class="sc">${['q','c','w'].filter(k=>ok(v,k)).length}/3</span></div>${ln(v,'q','Qui','q','')}${ln(v,'c','Comment','c','ct')}${ln(v,'w','Pourquoi','w','wt')}</div>`
+   ${rows.map(({s,v})=>v?`<div class="vc"><div class="vh"><b>${plain(s.first)}</b><small>${new Date(v.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small><span class="sc">${['q','c','w'].filter(k=>ok(v,k)).length}/3</span></div>${ln(v,'q','Qui','q','')}${ln(v,'c','Comment','c','')}${ln(v,'w','Pourquoi','w','')}</div>`
      :`<div class="vc off"><div class="vh"><b>${plain(s.first)}</b><span class="note" style="margin:0!important">Pas encore voté</span></div></div>`).join('')}`;
   $('vref').onclick=()=>{$('vmsg').textContent='Actualisation…';chargeVotes()};
   $('vraz').onclick=async()=>{if(!armed){armed=true;renderVotes();return}armed=false;
